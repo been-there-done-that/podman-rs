@@ -22,7 +22,7 @@ pub enum StateChange {
 pub use containers::{
     CheckpointOptions, Containers, ListOptions, LogsOptions, RemoveOptions, RestoreOptions,
 };
-pub use images::{Images, PullOptions};
-pub use networks::Networks;
+pub use images::{ImageListOptions, ImageRemoveOptions, Images, PullOptions};
+pub use networks::{NetworkRemoveOptions, Networks};
 pub use system::System;
-pub use volumes::Volumes;
+pub use volumes::{VolumeRemoveOptions, Volumes};

@@ -9,41 +9,124 @@ use crate::{
     api::StateChange,
     models::{
         CheckpointReport, ContainerCreateResponse, InspectContainerData, LibpodContainersRmReport,
-        ListContainer, RestoreReport,
+        ListContainer, RestoreReport, SpecGenerator, generated::WaitResponse,
     },
     uri::{Query, segment},
 };
 
+/// Container endpoints. Obtained from [`Podman::containers`].
 pub struct Containers<'a> {
     pub(crate) client: &'a Podman,
 }
 
+/// Options for [`Containers::list`].
+#[non_exhaustive]
 #[derive(Clone, Debug, Default)]
 pub struct ListOptions {
+    /// Include stopped containers.
     pub all: bool,
+    /// Return at most this many containers.
     pub limit: Option<u32>,
+    /// Include namespace information.
     pub namespace: bool,
+    /// Filters in Podman's format, such as `name` -> `["web"]`.
     pub filters: HashMap<String, Vec<String>>,
 }
 
+impl ListOptions {
+    /// Sets [`ListOptions::all`].
+    pub fn with_all(mut self, all: bool) -> Self {
+        self.all = all;
+        self
+    }
+
+    /// Sets [`ListOptions::limit`].
+    pub fn with_limit(mut self, limit: u32) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Sets [`ListOptions::namespace`].
+    pub fn with_namespace(mut self, namespace: bool) -> Self {
+        self.namespace = namespace;
+        self
+    }
+
+    /// Adds a filter value for `key`, such as `("status", "running")`.
+    pub fn with_filter(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+        self.filters
+            .entry(key.into())
+            .or_default()
+            .push(value.into());
+        self
+    }
+}
+
+/// Options for [`Containers::remove`].
+#[non_exhaustive]
 #[derive(Clone, Debug, Default)]
 pub struct RemoveOptions {
+    /// Kill a running container before removing it.
     pub force: bool,
+    /// Remove anonymous volumes attached to the container.
     pub delete_volumes: bool,
+    /// Remove the dependent containers too.
     pub depend: bool,
+    /// Do not fail when the container does not exist.
     pub ignore: bool,
+    /// Seconds to wait before killing a running container.
     pub timeout: Option<u32>,
 }
 
+impl RemoveOptions {
+    /// Sets [`RemoveOptions::force`].
+    pub fn with_force(mut self, force: bool) -> Self {
+        self.force = force;
+        self
+    }
+
+    /// Sets [`RemoveOptions::delete_volumes`].
+    pub fn with_delete_volumes(mut self, delete_volumes: bool) -> Self {
+        self.delete_volumes = delete_volumes;
+        self
+    }
+
+    /// Sets [`RemoveOptions::depend`].
+    pub fn with_depend(mut self, depend: bool) -> Self {
+        self.depend = depend;
+        self
+    }
+
+    /// Sets [`RemoveOptions::ignore`].
+    pub fn with_ignore(mut self, ignore: bool) -> Self {
+        self.ignore = ignore;
+        self
+    }
+
+    /// Sets [`RemoveOptions::timeout`].
+    pub fn with_timeout(mut self, timeout: u32) -> Self {
+        self.timeout = Some(timeout);
+        self
+    }
+}
+
 /// Options for [`Containers::logs`].
+#[non_exhaustive]
 #[derive(Clone, Debug)]
 pub struct LogsOptions {
+    /// Keep the connection open and stream new output.
     pub follow: bool,
+    /// Include standard output.
     pub stdout: bool,
+    /// Include standard error.
     pub stderr: bool,
+    /// Only output since this UNIX timestamp.
     pub since: Option<String>,
+    /// Only output before this UNIX timestamp.
     pub until: Option<String>,
+    /// Prefix each line with its timestamp.
     pub timestamps: bool,
+    /// Number of lines from the end, or `all`.
     pub tail: Option<String>,
     /// How the output is framed. The default, [`LogFormat::Auto`], inspects
     /// the container so that TTY and non-TTY containers both work.
@@ -65,29 +148,202 @@ impl Default for LogsOptions {
     }
 }
 
+impl LogsOptions {
+    /// Sets [`LogsOptions::follow`].
+    pub fn with_follow(mut self, follow: bool) -> Self {
+        self.follow = follow;
+        self
+    }
+
+    /// Sets [`LogsOptions::stdout`] and [`LogsOptions::stderr`].
+    pub fn with_streams(mut self, stdout: bool, stderr: bool) -> Self {
+        self.stdout = stdout;
+        self.stderr = stderr;
+        self
+    }
+
+    /// Sets [`LogsOptions::since`].
+    pub fn with_since(mut self, since: impl Into<String>) -> Self {
+        self.since = Some(since.into());
+        self
+    }
+
+    /// Sets [`LogsOptions::until`].
+    pub fn with_until(mut self, until: impl Into<String>) -> Self {
+        self.until = Some(until.into());
+        self
+    }
+
+    /// Sets [`LogsOptions::timestamps`].
+    pub fn with_timestamps(mut self, timestamps: bool) -> Self {
+        self.timestamps = timestamps;
+        self
+    }
+
+    /// Sets [`LogsOptions::tail`].
+    pub fn with_tail(mut self, tail: impl Into<String>) -> Self {
+        self.tail = Some(tail.into());
+        self
+    }
+
+    /// Sets [`LogsOptions::format`].
+    pub fn with_format(mut self, format: LogFormat) -> Self {
+        self.format = format;
+        self
+    }
+}
+
+/// Options for [`Containers::checkpoint`] and [`Containers::checkpoint_export`].
+/// Checkpointing needs CRIU and a root Podman service.
+#[non_exhaustive]
 #[derive(Clone, Debug, Default)]
 pub struct CheckpointOptions {
+    /// Keep the checkpoint files after restore.
     pub keep: bool,
+    /// Leave the container running after the checkpoint.
     pub leave_running: bool,
+    /// Checkpoint established TCP connections.
     pub tcp_established: bool,
+    /// Take a pre-dump for incremental checkpoints.
     pub pre_checkpoint: bool,
+    /// Use the previous pre-dump.
     pub with_previous: bool,
+    /// Checkpoint held file locks.
     pub file_locks: bool,
+    /// Ask CRIU to print statistics.
     pub print_stats: bool,
 }
 
+impl CheckpointOptions {
+    /// Sets [`CheckpointOptions::keep`].
+    pub fn with_keep(mut self, keep: bool) -> Self {
+        self.keep = keep;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::leave_running`].
+    pub fn with_leave_running(mut self, leave_running: bool) -> Self {
+        self.leave_running = leave_running;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::tcp_established`].
+    pub fn with_tcp_established(mut self, tcp_established: bool) -> Self {
+        self.tcp_established = tcp_established;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::pre_checkpoint`].
+    pub fn with_pre_checkpoint(mut self, pre_checkpoint: bool) -> Self {
+        self.pre_checkpoint = pre_checkpoint;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::with_previous`].
+    pub fn with_previous(mut self, with_previous: bool) -> Self {
+        self.with_previous = with_previous;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::file_locks`].
+    pub fn with_file_locks(mut self, file_locks: bool) -> Self {
+        self.file_locks = file_locks;
+        self
+    }
+
+    /// Sets [`CheckpointOptions::print_stats`].
+    pub fn with_print_stats(mut self, print_stats: bool) -> Self {
+        self.print_stats = print_stats;
+        self
+    }
+}
+
+/// Options for [`Containers::restore`] and [`Containers::restore_import`].
+#[non_exhaustive]
 #[derive(Clone, Debug, Default)]
 pub struct RestoreOptions {
+    /// Name for the restored container.
     pub name: Option<String>,
+    /// Keep the checkpoint files after restore.
     pub keep: bool,
+    /// Restore established TCP connections.
     pub tcp_established: bool,
+    /// Do not check the root filesystem for changes.
     pub ignore_root_fs: bool,
+    /// Do not restore volumes.
     pub ignore_volumes: bool,
+    /// Ignore a static IP address in the checkpoint.
     pub ignore_static_ip: bool,
+    /// Ignore a static MAC address in the checkpoint.
     pub ignore_static_mac: bool,
+    /// Restore held file locks.
     pub file_locks: bool,
+    /// Ask CRIU to print statistics.
     pub print_stats: bool,
+    /// Pod to restore the container into.
     pub pod: Option<String>,
+}
+
+impl RestoreOptions {
+    /// Sets [`RestoreOptions::name`].
+    pub fn with_name(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Sets [`RestoreOptions::keep`].
+    pub fn with_keep(mut self, keep: bool) -> Self {
+        self.keep = keep;
+        self
+    }
+
+    /// Sets [`RestoreOptions::tcp_established`].
+    pub fn with_tcp_established(mut self, tcp_established: bool) -> Self {
+        self.tcp_established = tcp_established;
+        self
+    }
+
+    /// Sets [`RestoreOptions::ignore_root_fs`].
+    pub fn with_ignore_root_fs(mut self, ignore_root_fs: bool) -> Self {
+        self.ignore_root_fs = ignore_root_fs;
+        self
+    }
+
+    /// Sets [`RestoreOptions::ignore_volumes`].
+    pub fn with_ignore_volumes(mut self, ignore_volumes: bool) -> Self {
+        self.ignore_volumes = ignore_volumes;
+        self
+    }
+
+    /// Sets [`RestoreOptions::ignore_static_ip`].
+    pub fn with_ignore_static_ip(mut self, ignore_static_ip: bool) -> Self {
+        self.ignore_static_ip = ignore_static_ip;
+        self
+    }
+
+    /// Sets [`RestoreOptions::ignore_static_mac`].
+    pub fn with_ignore_static_mac(mut self, ignore_static_mac: bool) -> Self {
+        self.ignore_static_mac = ignore_static_mac;
+        self
+    }
+
+    /// Sets [`RestoreOptions::file_locks`].
+    pub fn with_file_locks(mut self, file_locks: bool) -> Self {
+        self.file_locks = file_locks;
+        self
+    }
+
+    /// Sets [`RestoreOptions::print_stats`].
+    pub fn with_print_stats(mut self, print_stats: bool) -> Self {
+        self.print_stats = print_stats;
+        self
+    }
+
+    /// Sets [`RestoreOptions::pod`].
+    pub fn with_pod(mut self, pod: impl Into<String>) -> Self {
+        self.pod = Some(pod.into());
+        self
+    }
 }
 
 fn filters(filters: &HashMap<String, Vec<String>>) -> Option<String> {
@@ -99,10 +355,8 @@ fn filters(filters: &HashMap<String, Vec<String>>) -> Option<String> {
 }
 
 impl Containers<'_> {
-    pub async fn create(
-        &self,
-        spec: &crate::models::SpecGenerator,
-    ) -> Result<ContainerCreateResponse, Error> {
+    /// Creates a container from a spec. The container is not started.
+    pub async fn create(&self, spec: &SpecGenerator) -> Result<ContainerCreateResponse, Error> {
         self.client
             .json(Method::POST, "containers/create", &Query::new(), Some(spec))
             .await
@@ -129,6 +383,7 @@ impl Containers<'_> {
             .await
     }
 
+    /// Sends a signal to a container. The default signal is `KILL`.
     pub async fn kill(&self, name: &str, signal: Option<&str>) -> Result<(), Error> {
         let mut query = Query::new();
         query.push_opt("signal", signal);
@@ -141,6 +396,7 @@ impl Containers<'_> {
             .await
     }
 
+    /// Removes a container and returns one report per removed container.
     pub async fn remove(
         &self,
         name: &str,
@@ -162,6 +418,7 @@ impl Containers<'_> {
             .await
     }
 
+    /// Returns the full inspect document of a container.
     pub async fn inspect(&self, name: &str) -> Result<InspectContainerData, Error> {
         self.client
             .json(
@@ -173,6 +430,7 @@ impl Containers<'_> {
             .await
     }
 
+    /// Lists containers.
     pub async fn list(&self, options: &ListOptions) -> Result<Vec<ListContainer>, Error> {
         let mut query = Query::new();
         query.push_bool("all", options.all);
@@ -186,23 +444,19 @@ impl Containers<'_> {
 
     /// Waits for the container to stop and returns its exit code.
     pub async fn wait(&self, name: &str) -> Result<i64, Error> {
-        let path = format!("containers/{}/wait", segment(name));
-        let response = self
+        let body: Bytes = self
             .client
-            .send(
+            .raw_body(
                 Method::POST,
-                &path,
+                &format!("containers/{}/wait", segment(name)),
                 &Query::new(),
-                Vec::new(),
-                http_body_util::Full::new(Bytes::new()),
             )
             .await?;
-        let body = crate::client::collect(response.into_body()).await?;
         let text = String::from_utf8_lossy(&body);
         if let Ok(code) = text.trim().parse() {
             return Ok(code);
         }
-        let value: crate::models::WaitResponse = serde_json::from_slice(&body)?;
+        let value: WaitResponse = serde_json::from_slice(&body)?;
         Ok(value.status_code)
     }
 
@@ -256,6 +510,8 @@ impl Containers<'_> {
         Ok(StatsStream::new(ByteStream::new(stream)))
     }
 
+    /// Checkpoints a container in place. The checkpoint is kept on the host,
+    /// so the container can be restored with [`Containers::restore`].
     pub async fn checkpoint(
         &self,
         name: &str,
@@ -272,11 +528,12 @@ impl Containers<'_> {
     }
 
     /// Checkpoints a container and returns the exported archive as a stream.
+    /// The archive is not read into memory; poll the stream to receive it.
     pub async fn checkpoint_export(
         &self,
         name: &str,
         options: &CheckpointOptions,
-    ) -> Result<crate::ByteStream, Error> {
+    ) -> Result<ByteStream, Error> {
         let stream = self
             .client
             .byte_stream(
@@ -288,22 +545,27 @@ impl Containers<'_> {
         Ok(ByteStream::new(stream))
     }
 
-    /// Checkpoints a container and writes the exported archive to `path`.
+    /// Checkpoints a container and writes the exported archive to `path`,
+    /// chunk by chunk.
     pub async fn checkpoint_export_to_file(
         &self,
         name: &str,
         options: &CheckpointOptions,
         path: impl AsRef<Path>,
     ) -> Result<(), Error> {
-        let bytes = self
-            .checkpoint_export(name, options)
-            .await?
-            .to_bytes()
-            .await?;
-        tokio::fs::write(path, bytes).await.map_err(Error::Io)?;
+        use futures_util::StreamExt;
+        use tokio::io::AsyncWriteExt;
+
+        let mut archive = self.checkpoint_export(name, options).await?;
+        let mut file = tokio::fs::File::create(path).await.map_err(Error::Io)?;
+        while let Some(chunk) = archive.next().await {
+            file.write_all(&chunk?).await.map_err(Error::Io)?;
+        }
+        file.flush().await.map_err(Error::Io)?;
         Ok(())
     }
 
+    /// Restores a container from its checkpoint in place.
     pub async fn restore(
         &self,
         name: &str,
@@ -319,19 +581,32 @@ impl Containers<'_> {
             .await
     }
 
-    /// Restores a container from a checkpoint archive read from `path`.
+    /// Restores a container from a checkpoint archive read from `path`. The
+    /// file is sent in chunks, not read into memory.
     pub async fn restore_import_from_file(
         &self,
         name: &str,
         options: &RestoreOptions,
         path: impl AsRef<Path>,
     ) -> Result<RestoreReport, Error> {
-        let data = tokio::fs::read(path).await.map_err(Error::Io)?;
-        let stream = futures_util::stream::iter(vec![Ok::<Bytes, std::io::Error>(data.into())]);
-        self.restore_import(name, options, stream).await
+        let file = tokio::fs::File::open(path).await.map_err(Error::Io)?;
+        let chunks = futures_util::stream::unfold(file, |mut file| async move {
+            use tokio::io::AsyncReadExt;
+            let mut buffer = vec![0u8; 64 * 1024];
+            match file.read(&mut buffer).await {
+                Ok(0) => None,
+                Ok(read) => {
+                    buffer.truncate(read);
+                    Some((Ok::<Bytes, std::io::Error>(Bytes::from(buffer)), file))
+                }
+                Err(error) => Some((Err(error), file)),
+            }
+        });
+        self.restore_import(name, options, chunks).await
     }
 
-    /// Restores a container from a stream of archive bytes.
+    /// Restores a container from a stream of archive bytes. Each item is
+    /// sent as soon as it is produced.
     pub async fn restore_import<S, E>(
         &self,
         name: &str,

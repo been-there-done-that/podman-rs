@@ -6,8 +6,25 @@ use crate::{
     uri::{Query, segment},
 };
 
+/// Volume endpoints. Obtained from [`Podman::volumes`].
 pub struct Volumes<'a> {
     pub(crate) client: &'a Podman,
+}
+
+/// Options for [`Volumes::remove`].
+#[non_exhaustive]
+#[derive(Clone, Debug, Default)]
+pub struct VolumeRemoveOptions {
+    /// Remove the volume even when containers use it.
+    pub force: bool,
+}
+
+impl VolumeRemoveOptions {
+    /// Sets [`VolumeRemoveOptions::force`].
+    pub fn with_force(mut self, force: bool) -> Self {
+        self.force = force;
+        self
+    }
 }
 
 impl Volumes<'_> {
@@ -37,9 +54,9 @@ impl Volumes<'_> {
             .await
     }
 
-    pub async fn remove(&self, name: &str, force: bool) -> Result<(), Error> {
+    pub async fn remove(&self, name: &str, options: &VolumeRemoveOptions) -> Result<(), Error> {
         let mut query = Query::new();
-        query.push_bool("force", force);
+        query.push_bool("force", options.force);
         self.client
             .empty(
                 Method::DELETE,

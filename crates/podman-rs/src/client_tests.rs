@@ -223,7 +223,7 @@ async fn no_content_is_success_for_empty_endpoints() {
     server
         .client()
         .volumes()
-        .remove("data", false)
+        .remove("data", &crate::VolumeRemoveOptions::default())
         .await
         .unwrap();
 }

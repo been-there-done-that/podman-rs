@@ -114,10 +114,7 @@ async fn system_ping_version_and_info() {
 #[tokio::test]
 async fn pull_alpine() {
     let Some(client) = client() else { return };
-    let options = podman_rs::PullOptions {
-        policy: Some("missing".to_owned()),
-        ..Default::default()
-    };
+    let options = podman_rs::PullOptions::default().with_policy("missing");
     let records: Vec<_> = client
         .images()
         .pull("docker.io/library/alpine:latest", &options)
@@ -131,7 +128,11 @@ async fn pull_alpine() {
             .iter()
             .any(|record| record.id.is_some() || !record.images.is_empty())
     );
-    let images = client.images().list(true).await.unwrap();
+    let images = client
+        .images()
+        .list(&podman_rs::ImageListOptions::default().with_all(true))
+        .await
+        .unwrap();
     assert!(
         images
             .iter()
@@ -306,10 +307,7 @@ async fn checkpoint_export_and_import() {
         .containers()
         .remove(
             &container,
-            &podman_rs::RemoveOptions {
-                force: true,
-                ..Default::default()
-            },
+            &podman_rs::RemoveOptions::default().with_force(true),
         )
         .await
         .unwrap();
@@ -377,7 +375,11 @@ async fn stats_kill_and_storage_apis() {
             .any(|item| item.name.as_deref() == Some(volume.as_str()))
     );
     client.volumes().inspect(&volume).await.unwrap();
-    client.volumes().remove(&volume, false).await.unwrap();
+    client
+        .volumes()
+        .remove(&volume, &podman_rs::VolumeRemoveOptions::default())
+        .await
+        .unwrap();
 
     let network = name("network");
     cleanup.network(&network);
@@ -401,7 +403,11 @@ async fn stats_kill_and_storage_apis() {
             .any(|item| item.name.as_deref() == Some(network.as_str()))
     );
     client.networks().inspect(&network).await.unwrap();
-    client.networks().remove(&network, false).await.unwrap();
+    client
+        .networks()
+        .remove(&network, &podman_rs::NetworkRemoveOptions::default())
+        .await
+        .unwrap();
 }
 
 #[tokio::test]
@@ -431,10 +437,7 @@ async fn checkpoint_export_import_bytes() {
         .containers()
         .remove(
             &container,
-            &podman_rs::RemoveOptions {
-                force: true,
-                ..Default::default()
-            },
+            &podman_rs::RemoveOptions::default().with_force(true),
         )
         .await
         .unwrap();

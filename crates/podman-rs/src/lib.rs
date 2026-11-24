@@ -6,19 +6,33 @@ mod error;
 mod stream;
 mod uri;
 
+/// Request and response types.
+///
+/// The types most callers need are re-exported here. Everything else generated
+/// from the Podman specification is in [`models::generated`].
 pub mod models {
+    /// Every type generated from the Podman API specification. These follow
+    /// the Podman spec and may change between Podman versions.
     #[allow(clippy::all, dead_code)]
     #[path = "generated.rs"]
-    mod generated;
+    pub mod generated;
 
-    pub use generated::*;
     mod extra;
-    pub use extra::*;
+
+    pub use extra::{CheckpointReport, RestoreReport};
+    pub use generated::{
+        AuthConfig, ContainerCreateResponse, ContainerStats, ErrorModel, IdMap, IdMappingOptions,
+        InspectContainerData, LibpodContainersRmReport, LibpodImageSummary, LibpodImagesPullReport,
+        LibpodImagesRemoveReport, LibpodInfo, ListContainer, Namespace, NamespaceMode, Network,
+        NetworkCreateLibpod, NetworkInspectReport, NetworkRmReport, SpecGenerator,
+        SystemComponentVersion, VolumeConfigResponse, VolumeCreateOptions,
+    };
 }
 
 pub use api::{
-    CheckpointOptions, Containers, Images, ListOptions, LogsOptions, Networks, PullOptions,
-    RemoveOptions, RestoreOptions, StateChange, System, Volumes,
+    CheckpointOptions, Containers, ImageListOptions, ImageRemoveOptions, Images, ListOptions,
+    LogsOptions, NetworkRemoveOptions, Networks, PullOptions, RemoveOptions, RestoreOptions,
+    StateChange, System, VolumeRemoveOptions, Volumes,
 };
 pub use client::Podman;
 pub use error::Error;

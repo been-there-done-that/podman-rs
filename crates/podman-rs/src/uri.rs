@@ -2,8 +2,10 @@ use std::fmt::Display;
 
 use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 
-const QUERY: &AsciiSet = NON_ALPHANUMERIC;
-const NON_ALPHANUMERIC: &AsciiSet = &CONTROLS
+/// Characters escaped inside one path segment or one query value: controls,
+/// spaces and every reserved or delimiting character. Used for names that
+/// must stay in a single component.
+const COMPONENT_ENCODE_SET: &AsciiSet = &CONTROLS
     .add(b' ')
     .add(b'"')
     .add(b'#')
@@ -35,7 +37,7 @@ const NON_ALPHANUMERIC: &AsciiSet = &CONTROLS
 /// Encodes a single path component so names with spaces or slashes stay in one
 /// component.
 pub(crate) fn segment(value: &str) -> String {
-    utf8_percent_encode(value, QUERY).to_string()
+    utf8_percent_encode(value, COMPONENT_ENCODE_SET).to_string()
 }
 
 #[derive(Debug, Default)]
@@ -77,7 +79,7 @@ impl Query {
             }
             result.push_str(key);
             result.push('=');
-            result.push_str(&utf8_percent_encode(value, QUERY).to_string());
+            result.push_str(&utf8_percent_encode(value, COMPONENT_ENCODE_SET).to_string());
         }
         result
     }

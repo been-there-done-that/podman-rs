@@ -6,8 +6,25 @@ use crate::{
     uri::{Query, segment},
 };
 
+/// Network endpoints. Obtained from [`Podman::networks`].
 pub struct Networks<'a> {
     pub(crate) client: &'a Podman,
+}
+
+/// Options for [`Networks::remove`].
+#[non_exhaustive]
+#[derive(Clone, Debug, Default)]
+pub struct NetworkRemoveOptions {
+    /// Remove the network even when containers are connected to it.
+    pub force: bool,
+}
+
+impl NetworkRemoveOptions {
+    /// Sets [`NetworkRemoveOptions::force`].
+    pub fn with_force(mut self, force: bool) -> Self {
+        self.force = force;
+        self
+    }
 }
 
 impl Networks<'_> {
@@ -39,9 +56,13 @@ impl Networks<'_> {
             .await
     }
 
-    pub async fn remove(&self, name: &str, force: bool) -> Result<Vec<NetworkRmReport>, Error> {
+    pub async fn remove(
+        &self,
+        name: &str,
+        options: &NetworkRemoveOptions,
+    ) -> Result<Vec<NetworkRmReport>, Error> {
         let mut query = Query::new();
-        query.push_bool("force", force);
+        query.push_bool("force", options.force);
         self.client
             .json(
                 Method::DELETE,

@@ -218,6 +218,19 @@ impl Podman {
         decode_json(status, &body)
     }
 
+    /// Sends a request with an empty body and returns the whole response body.
+    pub(crate) async fn raw_body(
+        &self,
+        method: Method,
+        path: &str,
+        query: &Query,
+    ) -> Result<Bytes, Error> {
+        let response = self
+            .send(method, path, query, Vec::new(), Full::new(Bytes::new()))
+            .await?;
+        collect(response.into_body()).await
+    }
+
     /// Sends a request and returns the response body as a stream. The
     /// response is not read until the caller polls the stream.
     pub(crate) async fn byte_stream(
