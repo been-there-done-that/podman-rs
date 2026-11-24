@@ -60,7 +60,7 @@ mod uri;
 pub mod models {
     /// Every type generated from the Podman API specification. These follow
     /// the Podman spec and may change between Podman versions.
-    #[allow(clippy::all, dead_code)]
+    #[allow(clippy::all)]
     #[path = "generated.rs"]
     pub mod generated;
 

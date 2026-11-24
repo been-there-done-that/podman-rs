@@ -19,17 +19,59 @@ jobs:
         run: cargo fmt --all --check
       - name: Lint
         run: cargo clippy --all-targets -- -D warnings
-      - name: Unit tests
-        run: cargo test -p podman-rs --lib
+      - name: Unit tests and doctests
+        run: cargo test -p podman-rs
 
-  integration:
-    # TODO: start a Podman service in the runner, set PODMAN_SOCKET and run
-    # `cargo test -p podman-rs --test integration`.
+  generated-models:
+    # The checked-in models must match the specification. Regenerate from the
+    # Swagger file and fail if anything changes.
     runs-on: ubuntu-latest
-    if: false
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust 1.95.0
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.95.0
+          components: rustfmt
+      - name: Install PyYAML
+        run: sudo apt-get update && sudo apt-get install -y python3-yaml
+      - name: Regenerate schema and models
+        run: |
+          python3 tools/swagger-to-schema.py spec/swagger-v5.4.2.yaml spec/podman-definitions.schema.json
+          cargo xtask
+      - name: Fail if the checked-in files differ
+        run: git diff --exit-code
+
+  integration:
+    # Runs the integration suite against a Podman service started on the
+    # runner. Ubuntu 24.04 packages Podman 4.9, not the 5.4.2 the suite was
+    # written for, so a failure here can be a version difference.
+    #
+    # The service is rootless, so the checkpoint tests skip themselves (they
+    # need root and criu). Ubuntu 24.04 can block unprivileged user namespaces
+    # through AppArmor; if the service does not start, that is the cause.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.95.0
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
+      - name: Install Podman
+        run: sudo apt-get update && sudo apt-get install -y podman
+      - name: Start a rootless Podman service
+        run: |
+          export XDG_RUNTIME_DIR="${RUNNER_TEMP}/xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          SOCKET="$XDG_RUNTIME_DIR/podman/podman.sock"
+          mkdir -p "$(dirname "$SOCKET")"
+          nohup podman system service --time=0 "unix://$SOCKET" \
+            > "$RUNNER_TEMP/podman-service.log" 2>&1 &
+          for _ in $(seq 1 50); do
+            [ -S "$SOCKET" ] && break
+            sleep 0.2
+          done
+          [ -S "$SOCKET" ] || { echo "Podman service did not start"; exit 1; }
+          echo "PODMAN_SOCKET=$SOCKET" >> "$GITHUB_ENV"
+      - name: Run integration tests
+        run: cargo test -p podman-rs --test integration -- --test-threads=2
