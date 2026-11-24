@@ -60,7 +60,9 @@ mod uri;
 pub mod models {
     /// Every type generated from the Podman API specification. These follow
     /// the Podman spec and may change between Podman versions.
-    #[allow(clippy::all)]
+    // The doc comments are copied from the Podman spec, which uses Go-style
+    // brackets and bare URLs that rustdoc cannot resolve.
+    #[allow(clippy::all, rustdoc::broken_intra_doc_links, rustdoc::bare_urls)]
     #[path = "generated.rs"]
     pub mod generated;
 
