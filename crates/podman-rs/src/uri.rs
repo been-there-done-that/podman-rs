@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 
-const QUERY: &AsciiSet = &NON_ALPHANUMERIC;
+const QUERY: &AsciiSet = NON_ALPHANUMERIC;
 const NON_ALPHANUMERIC: &AsciiSet = &CONTROLS
     .add(b' ')
     .add(b'"')

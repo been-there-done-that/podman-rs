@@ -251,6 +251,18 @@ impl Stream for StatsStream {
     }
 }
 
+impl LogStream {
+    #[cfg(test)]
+    fn new_raw_for_test(stream: ByteStream) -> Self {
+        Self {
+            inner: stream,
+            buffer: BytesMut::new(),
+            raw: false,
+            finished: false,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -291,17 +303,5 @@ mod tests {
         assert_eq!(lines.next().await.unwrap().unwrap(), "two");
         assert_eq!(lines.next().await.unwrap().unwrap(), "three");
         assert!(lines.next().await.is_none());
-    }
-}
-
-impl LogStream {
-    #[cfg(test)]
-    fn new_raw_for_test(stream: ByteStream) -> Self {
-        Self {
-            inner: stream,
-            buffer: BytesMut::new(),
-            raw: false,
-            finished: false,
-        }
     }
 }

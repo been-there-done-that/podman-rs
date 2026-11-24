@@ -95,6 +95,7 @@ impl Podman {
         let mut request = Request::builder()
             .method(method)
             .uri(self.path(path, query))
+            .header(hyper::header::HOST, "d")
             .body(body)
             .map_err(|error| Error::Protocol(error.to_string()))?;
         for (name, value) in headers {

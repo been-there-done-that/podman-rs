@@ -1,6 +1,14 @@
 // Generated from the Podman API definitions. Do not edit by hand.
 // Regenerate with `cargo xtask`.
 
+fn null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned + Default,
+{
+    <Option<T> as serde::Deserialize>::deserialize(deserializer).map(Option::unwrap_or_default)
+}
+
 #[doc = "`AccessMode`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct AccessMode {
@@ -97,6 +105,7 @@ pub struct AutoUserNsOptions {
     #[serde(
         rename = "AdditionalGIDMappings",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub additional_gid_mappings: ::std::vec::Vec<IdMap>,
@@ -104,6 +113,7 @@ pub struct AutoUserNsOptions {
     #[serde(
         rename = "AdditionalUIDMappings",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub additional_uid_mappings: ::std::vec::Vec<IdMap>,
@@ -401,6 +411,7 @@ pub struct ClusterVolume {
     #[serde(
         rename = "PublishStatus",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub publish_status: ::std::vec::Vec<PublishStatus>,
@@ -453,6 +464,7 @@ pub struct ClusterVolumeSpec {
     #[serde(
         rename = "Secrets",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secrets: ::std::vec::Vec<Secret>,
@@ -463,6 +475,7 @@ pub struct ComponentVersion {
     #[serde(
         rename = "Details",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub details: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -515,6 +528,7 @@ pub struct Config {
     #[serde(
         rename = "Env",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub env: ::std::vec::Vec<::std::string::String>,
@@ -541,6 +555,7 @@ pub struct Config {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -558,6 +573,7 @@ pub struct Config {
     #[serde(
         rename = "OnBuild",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub on_build: ::std::vec::Vec<::std::string::String>,
@@ -596,6 +612,7 @@ pub struct Config {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub volumes: ::std::collections::HashMap<
@@ -725,12 +742,14 @@ pub struct Container {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Mounts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mounts: ::std::vec::Vec<MountPoint>,
@@ -742,6 +761,7 @@ pub struct Container {
     #[serde(
         rename = "Names",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub names: ::std::vec::Vec<::std::string::String>,
@@ -763,6 +783,7 @@ pub struct Container {
     #[serde(
         rename = "Ports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ports: ::std::vec::Vec<Port>,
@@ -791,10 +812,18 @@ pub struct Container {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ContainerBasicConfig {
     #[doc = "Annotations are key-value options passed into the container runtime\nthat can be used to trigger special behavior.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Command is the container's command.\nIf not given and Image is specified, this will be populated by the\nimage's configuration.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub command: ::std::vec::Vec<::std::string::String>,
     #[doc = "ConmonPidFile is a path at which a PID file for Conmon will be\nplaced.\nIf not given, a default location will be used.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -803,6 +832,7 @@ pub struct ContainerBasicConfig {
     #[serde(
         rename = "containerCreateCommand",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub container_create_command: ::std::vec::Vec<::std::string::String>,
@@ -810,20 +840,33 @@ pub struct ContainerBasicConfig {
     #[serde(
         rename = "dependencyContainers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dependency_containers: ::std::vec::Vec<::std::string::String>,
     #[doc = "Entrypoint is the container's entrypoint.\nIf not given and Image is specified, this will be populated by the\nimage's configuration.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub entrypoint: ::std::vec::Vec<::std::string::String>,
     #[doc = "Env is a set of environment variables that will be set in the\ncontainer.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub env: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "EnvHost indicates that the host environment should be added to container\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub env_host: ::std::option::Option<bool>,
     #[doc = "EnvMerge takes the specified environment variables from image and preprocess them before injecting them into the\ncontainer.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub envmerge: ::std::vec::Vec<::std::string::String>,
     #[doc = "GroupEntry specifies an arbitrary string to append to the container's /etc/group file.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -832,7 +875,11 @@ pub struct ContainerBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub hostname: ::std::option::Option<::std::string::String>,
     #[doc = "HostUsers is a list of host usernames or UIDs to add to the container\netc/passwd file"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostusers: ::std::vec::Vec<::std::string::String>,
     #[doc = "EnvHTTPProxy indicates that the http host proxy environment variables\nshould be added to container\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -841,7 +888,11 @@ pub struct ContainerBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub init_container_type: ::std::option::Option<::std::string::String>,
     #[doc = "Labels are key-value pairs that are used to add metadata to\ncontainers.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub log_configuration: ::std::option::Option<LogConfigLibpod>,
@@ -886,7 +937,11 @@ pub struct ContainerBasicConfig {
     )]
     pub sdnotify_mode: ::std::option::Option<::std::string::String>,
     #[doc = "EnvSecrets are secrets that will be set as environment variables\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub secret_env: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Stdin is whether the container will keep its STDIN open.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -897,7 +952,11 @@ pub struct ContainerBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub stop_timeout: ::std::option::Option<i64>,
     #[doc = "Sysctl sets kernel parameters for the container"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub sysctl: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Systemd is whether the container will be started in systemd mode.\nValid options are \"true\", \"false\", and \"always\".\n\"true\" enables this mode only if the binary run in the container is\nsbin/init or systemd. \"always\" unconditionally enables systemd mode.\n\"false\" unconditionally disables systemd mode.\nIf enabled, mounts and stop signal will be modified.\nIf set to \"always\" or set to \"true\" and conditionally triggered,\nconflicts with StopSignal.\nIf not specified, \"false\" will be assumed.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -912,7 +971,11 @@ pub struct ContainerBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub timezone: ::std::option::Option<::std::string::String>,
     #[doc = "UnsetEnv unsets the specified default environment variables from the image or from built-in or containers.conf\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub unsetenv: ::std::vec::Vec<::std::string::String>,
     #[doc = "UnsetEnvAll unsetall default environment variables from the image or from built-in or containers.conf\nUnsetEnvAll unsets all default environment variables from the image or from built-in\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -939,7 +1002,7 @@ pub struct ContainerCreateResponse {
     #[serde(rename = "Id")]
     pub id: ::std::string::String,
     #[doc = "Warnings during container creation"]
-    #[serde(rename = "Warnings")]
+    #[serde(deserialize_with = "null_default", rename = "Warnings")]
     pub warnings: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "ContainerHealthCheckConfig describes a container healthcheck with attributes\nlike command, retries, interval, start period, and timeout."]
@@ -984,6 +1047,7 @@ pub struct ContainerJson {
     #[serde(
         rename = "Args",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub args: ::std::vec::Vec<::std::string::String>,
@@ -1005,6 +1069,7 @@ pub struct ContainerJson {
     #[serde(
         rename = "ExecIDs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub exec_i_ds: ::std::vec::Vec<::std::string::String>,
@@ -1048,6 +1113,7 @@ pub struct ContainerJson {
     #[serde(
         rename = "Mounts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mounts: ::std::vec::Vec<MountPoint>,
@@ -1114,22 +1180,42 @@ pub struct ContainerNetworkConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub base_hosts_file: ::std::option::Option<::std::string::String>,
     #[doc = "CNINetworks is a list of CNI networks to join the container to.\nIf this list is empty, the default CNI network will be joined\ninstead. If at least one entry is present, we will not join the\ndefault network (unless it is part of this list).\nOnly available if NetNS is set to bridge.\nOptional.\nDeprecated: as of podman 4.0 use \"Networks\" instead."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cni_networks: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSOptions is a set of DNS options that will be used in the\ncontainer's resolv.conf, replacing the host's DNS options which are\nused by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSSearch is a set of DNS search domains that will be used in the\ncontainer's resolv.conf, replacing the host's DNS search domains\nwhich are used by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSServers is a set of DNS servers that will be used in the\ncontainer's resolv.conf, replacing the host's DNS Servers which are\nused by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
     #[doc = "Expose is a number of ports that will be forwarded to the container\nif PublishExposedPorts is set.\nExpose is a map of uint16 (port number) to a string representing\nprotocol i.e map[uint16]string. Allowed protocols are \"tcp\", \"udp\", and \"sctp\", or some\ncombination of the three separated by commas.\nIf protocol is set to \"\" we will assume TCP.\nOnly available if NetNS is set to Bridge or Slirp, and\nPublishExposedPorts is set.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub expose: ::std::option::Option<::serde_json::Value>,
     #[doc = "HostAdd is a set of hosts which will be added to the container's\netc/hosts file.\nConflicts with UseImageHosts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostadd: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub netns: ::std::option::Option<Namespace>,
@@ -1141,11 +1227,16 @@ pub struct ContainerNetworkConfig {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, PerNetworkOptions>,
     #[doc = "PortBindings is a set of ports to map into the container.\nOnly available if NetNS is set to bridge, slirp, or pasta.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub portmappings: ::std::vec::Vec<PortMapping>,
     #[doc = "PublishExposedPorts will publish ports specified in the image to\nrandom unused ports (guaranteed to be above 1024) on the host.\nThis is based on ports set in Expose below, and any ports specified\nby the Image (if one is given).\nOnly available if NetNS is set to Bridge or Slirp.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1224,6 +1315,7 @@ pub struct ContainerNode {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -1250,7 +1342,11 @@ pub struct ContainerResourceConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub oom_score_adj: ::std::option::Option<i64>,
     #[doc = "Rlimits are POSIX rlimits to apply to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub r_limits: ::std::vec::Vec<PosixRlimit>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub resource_limits: ::std::option::Option<LinuxResources>,
@@ -1287,12 +1383,17 @@ pub struct ContainerResourceConfig {
     pub throttle_write_iops_device:
         ::std::collections::HashMap<::std::string::String, LinuxThrottleDevice>,
     #[doc = "CgroupConf are key-value options passed into the container runtime\nthat are used to configure cgroup v2.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub unified: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Weight per cgroup per device, can override BlkioWeight"]
     #[serde(
         rename = "weightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub weight_device: ::std::collections::HashMap<::std::string::String, LinuxWeightDevice>,
@@ -1304,13 +1405,25 @@ pub struct ContainerSecurityConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub apparmor_profile: ::std::option::Option<::std::string::String>,
     #[doc = "CapAdd are capabilities which will be added to the container.\nConflicts with Privileged.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cap_add: ::std::vec::Vec<::std::string::String>,
     #[doc = "CapDrop are capabilities which will be removed from the container.\nConflicts with Privileged.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cap_drop: ::std::vec::Vec<::std::string::String>,
     #[doc = "Groups are a list of supplemental groups the container's user will\nbe granted access to.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub groups: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub idmappings: ::std::option::Option<IdMappingOptions>,
@@ -1318,7 +1431,11 @@ pub struct ContainerSecurityConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub label_nested: ::std::option::Option<bool>,
     #[doc = "Mask is the path we want to mask in the container. This masks the paths\ngiven in addition to the default list.\nOptional"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mask: ::std::vec::Vec<::std::string::String>,
     #[doc = "NoNewPrivileges is whether the container will set the no new\nprivileges flag on create, which disables gaining additional\nprivileges (e.g. via setuid) in the container.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1327,7 +1444,11 @@ pub struct ContainerSecurityConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub privileged: ::std::option::Option<bool>,
     #[doc = "ProcOpts are the options used for the proc mount."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub procfs_opts: ::std::vec::Vec<::std::string::String>,
     #[doc = "ReadOnlyFilesystem indicates that everything will be mounted\nas read-only.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1342,13 +1463,21 @@ pub struct ContainerSecurityConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub seccomp_profile_path: ::std::option::Option<::std::string::String>,
     #[doc = "SelinuxProcessLabel is the process label the container will use.\nIf SELinux is enabled and this is not specified, a label will be\nautomatically generated if not specified.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub selinux_opts: ::std::vec::Vec<::std::string::String>,
     #[doc = "Umask is the umask the init process of the container will be run with."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub umask: ::std::option::Option<::std::string::String>,
     #[doc = "Unmask a path in the container. Some paths are masked by default,\npreventing them from being accessed within the container; this undoes\nthat masking. If ALL is passed, all paths will be unmasked.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub unmask: ::std::vec::Vec<::std::string::String>,
     #[doc = "User is the user the container will be run as.\nCan be given as a UID or a username; if a username, it will be\nresolved within the container, using the container's /etc/passwd.\nIf unset, the container will be run as root.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1495,12 +1624,14 @@ pub struct ContainerStats {
     #[serde(
         rename = "Network",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub network: ::std::collections::HashMap<::std::string::String, ContainerNetworkStats>,
     #[serde(
         rename = "PerCPU",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub per_cpu: ::std::vec::Vec<i64>,
@@ -1524,22 +1655,42 @@ pub struct ContainerStats {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ContainerStorageConfig {
     #[doc = "ChrootDirs is an additional set of directories that need to be\ntreated as root directories. Standard bind mounts will be mounted\ninto paths relative to these directories.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub chroot_directories: ::std::vec::Vec<::std::string::String>,
     #[doc = "Create the working directory if it doesn't exist.\nIf unset, it doesn't create it.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub create_working_dir: ::std::option::Option<bool>,
     #[doc = "DeviceCgroupRule are device cgroup rules that allow containers\nto use additional types of devices."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub device_cgroup_rule: ::std::vec::Vec<LinuxDeviceCgroup>,
     #[doc = "Devices are devices that will be added to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<LinuxDevice>,
     #[doc = "DevicesFrom specifies that this container will mount the device(s) from other container(s).\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices_from: ::std::vec::Vec<::std::string::String>,
     #[doc = "HostDeviceList is used to recreate the mounted device on inherited containers"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub host_device_list: ::std::vec::Vec<LinuxDevice>,
     #[doc = "Image is the image the container will be based on. The image will be\nused as the container's root filesystem, and its environment vars,\nvolumes, and other configuration will be applied to the container.\nConflicts with Rootfs.\nAt least one of Image or Rootfs must be specified."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1557,7 +1708,11 @@ pub struct ContainerStorageConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub image_volume_mode: ::std::option::Option<::std::string::String>,
     #[doc = "Image volumes bind-mount a container-image mount into the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub image_volumes: ::std::vec::Vec<ImageVolume>,
     #[doc = "Init specifies that an init binary will be mounted into the\ncontainer, and will be used as PID1.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1568,10 +1723,18 @@ pub struct ContainerStorageConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipcns: ::std::option::Option<Namespace>,
     #[doc = "Mounts are mounts that will be added to the container.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mounts: ::std::vec::Vec<Mount>,
     #[doc = "Overlay volumes are named volumes that will be added to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub overlay_volumes: ::std::vec::Vec<OverlayVolume>,
     #[doc = "RawImageName is the user-specified and unprocessed input referring\nto a local or a remote image.\nOptional, but strongly encouraged to be set if Image is set."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1589,7 +1752,11 @@ pub struct ContainerStorageConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub rootfs_propagation: ::std::option::Option<::std::string::String>,
     #[doc = "Secrets are the secrets that will be added to the container\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub secrets: ::std::vec::Vec<Secret>,
     #[doc = "ShmSize is the size of the tmpfs to mount in at /dev/shm, in bytes.\nConflicts with ShmSize if IpcNS is not private.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1598,16 +1765,28 @@ pub struct ContainerStorageConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub shm_size_systemd: ::std::option::Option<i64>,
     #[doc = "StorageOpts is the container's storage options\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub storage_opts: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Volatile specifies whether the container storage can be optimized\nat the cost of not syncing all the dirty files in memory.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub volatile: ::std::option::Option<bool>,
     #[doc = "Volumes are named volumes that will be added to the container.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes: ::std::vec::Vec<NamedVolume>,
     #[doc = "VolumesFrom is a set of containers whose volumes will be added to\nthis container. The name or ID of the container must be provided, and\nmay optionally be followed by a : and then one or more\ncomma-separated options. Valid options are 'ro', 'rw', and 'z'.\nOptions will be used for all volumes sourced from the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
     #[doc = "WorkDir is the container's working directory.\nIf unset, the default, /, will be used.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -1629,17 +1808,17 @@ pub struct ContainerStore {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ContainerTopOkBody {
     #[doc = "Each process running in the container, where each is process\nis an array of values corresponding to the titles."]
-    #[serde(rename = "Processes")]
+    #[serde(deserialize_with = "null_default", rename = "Processes")]
     pub processes: ::std::vec::Vec<::std::vec::Vec<::std::string::String>>,
     #[doc = "The ps column titles"]
-    #[serde(rename = "Titles")]
+    #[serde(deserialize_with = "null_default", rename = "Titles")]
     pub titles: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "ContainerUpdateOKBody OK response to ContainerUpdate operation"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ContainerUpdateOkBody {
     #[doc = "warnings"]
-    #[serde(rename = "Warnings")]
+    #[serde(deserialize_with = "null_default", rename = "Warnings")]
     pub warnings: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "Container update"]
@@ -1648,24 +1827,28 @@ pub struct ContainerUpdateRequest {
     #[serde(
         rename = "BlkioDeviceReadBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceReadIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_i_ops: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_i_ops: ::std::vec::Vec<ThrottleDevice>,
@@ -1677,6 +1860,7 @@ pub struct ContainerUpdateRequest {
     #[serde(
         rename = "BlkioWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -1736,18 +1920,21 @@ pub struct ContainerUpdateRequest {
     #[serde(
         rename = "DeviceCgroupRules",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_cgroup_rules: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DeviceRequests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_requests: ::std::vec::Vec<DeviceRequest>,
     #[serde(
         rename = "Devices",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub devices: ::std::vec::Vec<DeviceMapping>,
@@ -1815,6 +2002,7 @@ pub struct ContainerUpdateRequest {
     #[serde(
         rename = "Ulimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ulimits: ::std::vec::Vec<Ulimit>,
@@ -1825,6 +2013,7 @@ pub struct ContainersPruneReport {
     #[serde(
         rename = "ContainersDeleted",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub containers_deleted: ::std::vec::Vec<::std::string::String>,
@@ -1905,12 +2094,14 @@ pub struct CreateContainerConfig {
     #[serde(
         rename = "Env",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub env: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "EnvMerge",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub env_merge: ::std::vec::Vec<::std::string::String>,
@@ -1942,6 +2133,7 @@ pub struct CreateContainerConfig {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -1969,6 +2161,7 @@ pub struct CreateContainerConfig {
     #[serde(
         rename = "OnBuild",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub on_build: ::std::vec::Vec<::std::string::String>,
@@ -2002,6 +2195,7 @@ pub struct CreateContainerConfig {
     #[serde(
         rename = "UnsetEnv",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub unset_env: ::std::vec::Vec<::std::string::String>,
@@ -2018,6 +2212,7 @@ pub struct CreateContainerConfig {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub volumes: ::std::collections::HashMap<
@@ -2078,12 +2273,14 @@ pub struct CreateOptions {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2145,6 +2342,7 @@ pub struct CreateRequest {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2156,6 +2354,7 @@ pub struct CreateRequest {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2172,7 +2371,7 @@ pub struct CreateResponse {
     #[serde(rename = "Id")]
     pub id: ::std::string::String,
     #[doc = "Warnings encountered when creating the container"]
-    #[serde(rename = "Warnings")]
+    #[serde(deserialize_with = "null_default", rename = "Warnings")]
     pub warnings: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "DeleteResponse delete response"]
@@ -2195,7 +2394,11 @@ pub struct DeleteResponse {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct Descriptor {
     #[doc = "Annotations contains arbitrary metadata relating to the targeted content."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "ArtifactType is the IANA media type of this artifact."]
     #[serde(
@@ -2204,7 +2407,11 @@ pub struct Descriptor {
     )]
     pub artifact_type: ::std::option::Option<::std::string::String>,
     #[doc = "Data is an embedding of the targeted content. This is encoded as a base64\nstring when marshalled to JSON (automatically, by encoding/json). If\npresent, Data can be used directly to avoid fetching the targeted content."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub data: ::std::vec::Vec<i64>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub digest: ::std::option::Option<Digest>,
@@ -2220,7 +2427,11 @@ pub struct Descriptor {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub size: ::std::option::Option<i64>,
     #[doc = "URLs specifies a list of URLs from which this object MAY be downloaded"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub urls: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`DeviceMapping`"]
@@ -2248,6 +2459,7 @@ pub struct DeviceRequest {
     #[serde(
         rename = "Capabilities",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub capabilities: ::std::vec::Vec<::std::vec::Vec<::std::string::String>>,
@@ -2259,6 +2471,7 @@ pub struct DeviceRequest {
     #[serde(
         rename = "DeviceIDs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_i_ds: ::std::vec::Vec<::std::string::String>,
@@ -2270,6 +2483,7 @@ pub struct DeviceRequest {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2362,6 +2576,7 @@ pub struct Driver {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2372,6 +2587,7 @@ pub struct DriverData {
     #[serde(
         rename = "Data",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub data: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2428,6 +2644,7 @@ pub struct EndpointIpamConfig {
     #[serde(
         rename = "LinkLocalIPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub link_local_i_ps: ::std::vec::Vec<::std::string::String>,
@@ -2467,6 +2684,7 @@ pub struct EndpointSettings {
     #[serde(
         rename = "Aliases",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub aliases: ::std::vec::Vec<::std::string::String>,
@@ -2474,12 +2692,14 @@ pub struct EndpointSettings {
     #[serde(
         rename = "DNSNames",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_names: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DriverOpts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub driver_opts: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2526,6 +2746,7 @@ pub struct EndpointSettings {
     #[serde(
         rename = "Links",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub links: ::std::vec::Vec<::std::string::String>,
@@ -2605,7 +2826,7 @@ pub struct FilesystemChange {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct GraphDriverData {
     #[doc = "Low-level storage metadata, provided as key/value pairs.\n\nThis information is driver-specific, and depends on the storage-driver\nin use, and should be used for informational purposes only."]
-    #[serde(rename = "Data")]
+    #[serde(deserialize_with = "null_default", rename = "Data")]
     pub data: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Name of the storage driver."]
     #[serde(rename = "Name")]
@@ -2642,6 +2863,7 @@ pub struct Health {
     #[serde(
         rename = "Log",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub log: ::std::vec::Vec<HealthcheckResult>,
@@ -2720,6 +2942,7 @@ pub struct HealthCheckResults {
     #[serde(
         rename = "Log",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub log: ::std::vec::Vec<HealthCheckLog>,
@@ -2758,6 +2981,7 @@ pub struct HealthcheckConfig {
     #[serde(
         rename = "Test",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub test: ::std::vec::Vec<::std::string::String>,
@@ -2835,6 +3059,7 @@ pub struct HistoryResponse {
     #[serde(
         rename = "Tags",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub tags: ::std::vec::Vec<::std::string::String>,
@@ -2858,7 +3083,7 @@ pub struct HistoryResponseItem {
     #[serde(rename = "Size")]
     pub size: i64,
     #[doc = "tags"]
-    #[serde(rename = "Tags")]
+    #[serde(deserialize_with = "null_default", rename = "Tags")]
     pub tags: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "Here, \"non-portable\" means \"dependent of the host we are running on\".\nPortable information *should* appear in Config."]
@@ -2867,6 +3092,7 @@ pub struct HostConfig {
     #[serde(
         rename = "Annotations",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -2879,30 +3105,35 @@ pub struct HostConfig {
     #[serde(
         rename = "Binds",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub binds: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "BlkioDeviceReadBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceReadIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_i_ops: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_i_ops: ::std::vec::Vec<ThrottleDevice>,
@@ -2914,6 +3145,7 @@ pub struct HostConfig {
     #[serde(
         rename = "BlkioWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -2946,6 +3178,7 @@ pub struct HostConfig {
     #[serde(
         rename = "ConsoleSize",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub console_size: ::std::vec::Vec<i64>,
@@ -3004,48 +3237,56 @@ pub struct HostConfig {
     #[serde(
         rename = "DeviceCgroupRules",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_cgroup_rules: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DeviceRequests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_requests: ::std::vec::Vec<DeviceRequest>,
     #[serde(
         rename = "Devices",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub devices: ::std::vec::Vec<DeviceMapping>,
     #[serde(
         rename = "Dns",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DnsOptions",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_options: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DnsSearch",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "ExtraHosts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub extra_hosts: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "GroupAdd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub group_add: ::std::vec::Vec<::std::string::String>,
@@ -3089,6 +3330,7 @@ pub struct HostConfig {
     #[serde(
         rename = "Links",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub links: ::std::vec::Vec<::std::string::String>,
@@ -3101,6 +3343,7 @@ pub struct HostConfig {
     #[serde(
         rename = "MaskedPaths",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub masked_paths: ::std::vec::Vec<::std::string::String>,
@@ -3128,6 +3371,7 @@ pub struct HostConfig {
     #[serde(
         rename = "Mounts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mounts: ::std::vec::Vec<Mount>,
@@ -3180,6 +3424,7 @@ pub struct HostConfig {
     #[serde(
         rename = "ReadonlyPaths",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub readonly_paths: ::std::vec::Vec<::std::string::String>,
@@ -3201,6 +3446,7 @@ pub struct HostConfig {
     #[serde(
         rename = "SecurityOpt",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
@@ -3212,24 +3458,28 @@ pub struct HostConfig {
     #[serde(
         rename = "StorageOpt",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub storage_opt: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Sysctls",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub sysctls: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Tmpfs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub tmpfs: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Ulimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ulimits: ::std::vec::Vec<Ulimit>,
@@ -3251,6 +3501,7 @@ pub struct HostConfig {
     #[serde(
         rename = "VolumesFrom",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
@@ -3268,6 +3519,7 @@ pub struct HostInfo {
     #[serde(
         rename = "cgroupControllers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub cgroup_controllers: ::std::vec::Vec<::std::string::String>,
@@ -3366,6 +3618,7 @@ pub struct HostInfo {
     #[serde(
         rename = "runtimeInfo",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::serde_json::Map::is_empty"
     )]
     pub runtime_info: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -3420,6 +3673,7 @@ pub struct IdMappingOptions {
     #[serde(
         rename = "GIDMap",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub gid_map: ::std::vec::Vec<IdMap>,
@@ -3437,6 +3691,7 @@ pub struct IdMappingOptions {
     #[serde(
         rename = "UIDMap",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub uid_map: ::std::vec::Vec<IdMap>,
@@ -3444,9 +3699,17 @@ pub struct IdMappingOptions {
 #[doc = "IDMappings describe the GID and UID mappings"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct IdMappings {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub gidmap: ::std::vec::Vec<IdMap>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub uidmap: ::std::vec::Vec<IdMap>,
 }
 #[doc = "IDResponse Response to an API call that returns just an Id"]
@@ -3469,6 +3732,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "Cmd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub cmd: ::std::vec::Vec<::std::string::String>,
@@ -3476,6 +3740,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "Entrypoint",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub entrypoint: ::std::vec::Vec<::std::string::String>,
@@ -3483,6 +3748,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "Env",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub env: ::std::vec::Vec<::std::string::String>,
@@ -3490,6 +3756,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "ExposedPorts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub exposed_ports: ::std::collections::HashMap<
@@ -3500,6 +3767,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -3519,6 +3787,7 @@ pub struct ImageConfig {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub volumes: ::std::collections::HashMap<
@@ -3538,6 +3807,7 @@ pub struct ImageData {
     #[serde(
         rename = "Annotations",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -3584,6 +3854,7 @@ pub struct ImageData {
     #[serde(
         rename = "History",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub history: ::std::vec::Vec<History>,
@@ -3592,6 +3863,7 @@ pub struct ImageData {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -3603,6 +3875,7 @@ pub struct ImageData {
     #[serde(
         rename = "NamesHistory",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub names_history: ::std::vec::Vec<::std::string::String>,
@@ -3616,12 +3889,14 @@ pub struct ImageData {
     #[serde(
         rename = "RepoDigests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_digests: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "RepoTags",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_tags: ::std::vec::Vec<::std::string::String>,
@@ -3738,6 +4013,7 @@ pub struct ImageInspect {
     #[serde(
         rename = "RepoDigests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_digests: ::std::vec::Vec<::std::string::String>,
@@ -3745,6 +4021,7 @@ pub struct ImageInspect {
     #[serde(
         rename = "RepoTags",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_tags: ::std::vec::Vec<::std::string::String>,
@@ -3778,6 +4055,7 @@ pub struct ImageLoadReport {
     #[serde(
         rename = "Names",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub names: ::std::vec::Vec<::std::string::String>,
@@ -3786,7 +4064,7 @@ pub struct ImageLoadReport {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ImageProperties {
     #[doc = "Containers is an array containing the IDs of the containers that are\nusing this image."]
-    #[serde(rename = "Containers")]
+    #[serde(deserialize_with = "null_default", rename = "Containers")]
     pub containers: ::std::vec::Vec<::std::string::String>,
     #[serde(rename = "Platform")]
     pub platform: Platform,
@@ -3853,6 +4131,7 @@ pub struct Info {
     #[serde(
         rename = "AccessibleTopology",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub accessible_topology: ::std::vec::Vec<Topology>,
@@ -3866,6 +4145,7 @@ pub struct Info {
     #[serde(
         rename = "VolumeContext",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub volume_context: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -3897,6 +4177,7 @@ pub struct Inspect {
     #[serde(
         rename = "Containers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub containers: ::std::collections::HashMap<::std::string::String, EndpointResource>,
@@ -3935,6 +4216,7 @@ pub struct Inspect {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -3946,12 +4228,14 @@ pub struct Inspect {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Peers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub peers: ::std::vec::Vec<PeerInfo>,
@@ -3963,6 +4247,7 @@ pub struct Inspect {
     #[serde(
         rename = "Services",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub services: ::std::collections::HashMap<::std::string::String, ServiceInfo>,
@@ -3974,6 +4259,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "AdditionalMACAddresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub additional_mac_addresses: ::std::vec::Vec<::std::string::String>,
@@ -3981,6 +4267,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "Aliases",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub aliases: ::std::vec::Vec<::std::string::String>,
@@ -3988,6 +4275,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "DriverOpts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub driver_opts: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4037,6 +4325,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "IPAMConfig",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub ipam_config: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4044,6 +4333,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "Links",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub links: ::std::vec::Vec<::std::string::String>,
@@ -4063,6 +4353,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "SecondaryIPv6Addresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_i_pv6_addresses: ::std::vec::Vec<Address>,
@@ -4070,6 +4361,7 @@ pub struct InspectAdditionalNetwork {
     #[serde(
         rename = "SecondaryIPAddresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_ip_addresses: ::std::vec::Vec<Address>,
@@ -4113,6 +4405,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Annotations",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4138,6 +4431,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "ChrootDirs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub chroot_dirs: ::std::vec::Vec<::std::string::String>,
@@ -4145,6 +4439,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Cmd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub cmd: ::std::vec::Vec<::std::string::String>,
@@ -4152,6 +4447,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "CreateCommand",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub create_command: ::std::vec::Vec<::std::string::String>,
@@ -4165,6 +4461,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Entrypoint",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub entrypoint: ::std::vec::Vec<::std::string::String>,
@@ -4172,6 +4469,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Env",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub env: ::std::vec::Vec<::std::string::String>,
@@ -4179,6 +4477,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "ExposedPorts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub exposed_ports: ::std::collections::HashMap<
@@ -4230,6 +4529,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4267,6 +4567,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Secrets",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secrets: ::std::vec::Vec<InspectSecret>,
@@ -4330,6 +4631,7 @@ pub struct InspectContainerConfig {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub volumes: ::std::collections::HashMap<
@@ -4354,12 +4656,14 @@ pub struct InspectContainerData {
     #[serde(
         rename = "Args",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub args: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "BoundingCaps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub bounding_caps: ::std::vec::Vec<::std::string::String>,
@@ -4381,6 +4685,7 @@ pub struct InspectContainerData {
     #[serde(
         rename = "Dependencies",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dependencies: ::std::vec::Vec<::std::string::String>,
@@ -4392,12 +4697,14 @@ pub struct InspectContainerData {
     #[serde(
         rename = "EffectiveCaps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub effective_caps: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "ExecIDs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub exec_i_ds: ::std::vec::Vec<::std::string::String>,
@@ -4466,6 +4773,7 @@ pub struct InspectContainerData {
     #[serde(
         rename = "Mounts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mounts: ::std::vec::Vec<InspectMount>,
@@ -4564,6 +4872,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Annotations",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4583,6 +4892,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Binds",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub binds: ::std::vec::Vec<::std::string::String>,
@@ -4590,6 +4900,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "BlkioDeviceReadBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_bps: ::std::vec::Vec<InspectBlkioThrottleDevice>,
@@ -4597,6 +4908,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "BlkioDeviceReadIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_i_ops: ::std::vec::Vec<InspectBlkioThrottleDevice>,
@@ -4604,6 +4916,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "BlkioDeviceWriteBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_bps: ::std::vec::Vec<InspectBlkioThrottleDevice>,
@@ -4611,6 +4924,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "BlkioDeviceWriteIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_i_ops: ::std::vec::Vec<InspectBlkioThrottleDevice>,
@@ -4624,6 +4938,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "BlkioWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_weight_device: ::std::vec::Vec<InspectBlkioWeightDevice>,
@@ -4631,6 +4946,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "CapAdd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub cap_add: ::std::vec::Vec<::std::string::String>,
@@ -4638,6 +4954,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "CapDrop",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub cap_drop: ::std::vec::Vec<::std::string::String>,
@@ -4651,6 +4968,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "CgroupConf",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub cgroup_conf: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4682,6 +5000,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "ConsoleSize",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub console_size: ::std::vec::Vec<i64>,
@@ -4749,6 +5068,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Devices",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub devices: ::std::vec::Vec<InspectDevice>,
@@ -4762,6 +5082,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Dns",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns: ::std::vec::Vec<::std::string::String>,
@@ -4769,6 +5090,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "DnsOptions",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_options: ::std::vec::Vec<::std::string::String>,
@@ -4776,6 +5098,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "DnsSearch",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
@@ -4783,6 +5106,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "ExtraHosts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub extra_hosts: ::std::vec::Vec<::std::string::String>,
@@ -4790,6 +5114,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "GroupAdd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub group_add: ::std::vec::Vec<::std::string::String>,
@@ -4850,6 +5175,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Links",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub links: ::std::vec::Vec<::std::string::String>,
@@ -4959,6 +5285,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "SecurityOpt",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
@@ -4971,6 +5298,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Tmpfs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub tmpfs: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -4978,6 +5306,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "Ulimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ulimits: ::std::vec::Vec<InspectUlimit>,
@@ -5003,6 +5332,7 @@ pub struct InspectContainerHostConfig {
     #[serde(
         rename = "VolumesFrom",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
@@ -5149,7 +5479,11 @@ pub struct InspectDevice {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct InspectExecProcess {
     #[doc = "Arguments are the arguments to the entrypoint command of the exec\nsession."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub arguments: ::std::vec::Vec<::std::string::String>,
     #[doc = "Entrypoint is the entrypoint for the exec session (the command that\nwill be executed in the container)."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -5249,12 +5583,14 @@ pub struct InspectIdMappings {
     #[serde(
         rename = "GidMap",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub gid_map: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "UidMap",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub uid_map: ::std::vec::Vec<::std::string::String>,
@@ -5265,6 +5601,7 @@ pub struct InspectLogConfig {
     #[serde(
         rename = "Config",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub config: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -5320,6 +5657,7 @@ pub struct InspectMount {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub options: ::std::vec::Vec<::std::string::String>,
@@ -5358,6 +5696,7 @@ pub struct InspectNetworkSettings {
     #[serde(
         rename = "AdditionalMACAddresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub additional_mac_addresses: ::std::vec::Vec<::std::string::String>,
@@ -5433,12 +5772,14 @@ pub struct InspectNetworkSettings {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, InspectAdditionalNetwork>,
     #[serde(
         rename = "Ports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub ports: ::std::collections::HashMap<::std::string::String, ::std::vec::Vec<InspectHostPort>>,
@@ -5456,6 +5797,7 @@ pub struct InspectNetworkSettings {
     #[serde(
         rename = "SecondaryIPv6Addresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_i_pv6_addresses: ::std::vec::Vec<Address>,
@@ -5463,6 +5805,7 @@ pub struct InspectNetworkSettings {
     #[serde(
         rename = "SecondaryIPAddresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_ip_addresses: ::std::vec::Vec<Address>,
@@ -5493,7 +5836,11 @@ pub struct InspectPodData {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub blkio_weight: ::std::option::Option<i64>,
     #[doc = "BlkioWeightDevice contains the blkio weight device limits for the pod"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub blkio_weight_device: ::std::vec::Vec<InspectBlkioWeightDevice>,
     #[doc = "CgroupParent is the parent of the pod's Cgroup."]
     #[serde(
@@ -5511,6 +5858,7 @@ pub struct InspectPodData {
     #[serde(
         rename = "Containers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub containers: ::std::vec::Vec<InspectPodContainerInfo>,
@@ -5539,6 +5887,7 @@ pub struct InspectPodData {
     #[serde(
         rename = "CreateCommand",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub create_command: ::std::vec::Vec<::std::string::String>,
@@ -5555,13 +5904,25 @@ pub struct InspectPodData {
     )]
     pub created: ::std::option::Option<::std::string::String>,
     #[doc = "BlkioDeviceReadBps contains the Read/Access limit for the pod's devices"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub device_read_bps: ::std::vec::Vec<InspectBlkioThrottleDevice>,
     #[doc = "BlkioDeviceReadBps contains the Read/Access limit for the pod's devices"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub device_write_bps: ::std::vec::Vec<InspectBlkioThrottleDevice>,
     #[doc = "Devices contains the specified host devices"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<InspectDevice>,
     #[doc = "ExitPolicy of the pod."]
     #[serde(
@@ -5593,6 +5954,7 @@ pub struct InspectPodData {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -5609,7 +5971,11 @@ pub struct InspectPodData {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub memory_swap: ::std::option::Option<i64>,
     #[doc = "Mounts contains volume related information for the pod"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mounts: ::std::vec::Vec<InspectMount>,
     #[doc = "Name is the name of the pod."]
     #[serde(
@@ -5636,12 +6002,17 @@ pub struct InspectPodData {
     )]
     pub restart_policy: ::std::option::Option<::std::string::String>,
     #[doc = "SecurityOpt contains the specified security labels and related SELinux information"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
     #[doc = "SharedNamespaces contains a list of namespaces that will be shared by\ncontainers within the pod. Can only be set if CreateInfra is true."]
     #[serde(
         rename = "SharedNamespaces",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub shared_namespaces: ::std::vec::Vec<::std::string::String>,
@@ -5652,7 +6023,11 @@ pub struct InspectPodData {
     )]
     pub state: ::std::option::Option<::std::string::String>,
     #[doc = "VolumesFrom contains the containers that the pod inherits mounts from"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "InspectPodInfraConfig contains the configuration of the pod's infra\ncontainer."]
@@ -5671,6 +6046,7 @@ pub struct InspectPodInfraConfig {
     #[serde(
         rename = "DNSOption",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
@@ -5678,6 +6054,7 @@ pub struct InspectPodInfraConfig {
     #[serde(
         rename = "DNSSearch",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
@@ -5685,6 +6062,7 @@ pub struct InspectPodInfraConfig {
     #[serde(
         rename = "DNSServer",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
@@ -5692,6 +6070,7 @@ pub struct InspectPodInfraConfig {
     #[serde(
         rename = "HostAdd",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub host_add: ::std::vec::Vec<::std::string::String>,
@@ -5719,6 +6098,7 @@ pub struct InspectPodInfraConfig {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub networks: ::std::vec::Vec<::std::string::String>,
@@ -5870,6 +6250,7 @@ pub struct Ipam {
     #[serde(
         rename = "Config",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub config: ::std::vec::Vec<IpamConfig>,
@@ -5881,6 +6262,7 @@ pub struct Ipam {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -6044,6 +6426,7 @@ pub struct LibpodImageSummary {
     #[serde(
         rename = "History",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub history: ::std::vec::Vec<::std::string::String>,
@@ -6058,12 +6441,14 @@ pub struct LibpodImageSummary {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(
         rename = "Names",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub names: ::std::vec::Vec<::std::string::String>,
@@ -6082,12 +6467,14 @@ pub struct LibpodImageSummary {
     #[serde(
         rename = "RepoDigests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_digests: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "RepoTags",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub repo_tags: ::std::vec::Vec<::std::string::String>,
@@ -6117,7 +6504,11 @@ pub struct LibpodImagesPullReport {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub id: ::std::option::Option<::std::string::String>,
     #[doc = "Images contains the ID's of the images pulled"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub images: ::std::vec::Vec<::std::string::String>,
     #[doc = "Stream used to provide output from c/image"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -6130,6 +6521,7 @@ pub struct LibpodImagesRemoveReport {
     #[serde(
         rename = "Deleted",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub deleted: ::std::vec::Vec<::std::string::String>,
@@ -6137,6 +6529,7 @@ pub struct LibpodImagesRemoveReport {
     #[serde(
         rename = "Errors",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errors: ::std::vec::Vec<::std::string::String>,
@@ -6150,6 +6543,7 @@ pub struct LibpodImagesRemoveReport {
     #[serde(
         rename = "Untagged",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub untagged: ::std::vec::Vec<::std::string::String>,
@@ -6161,7 +6555,11 @@ pub struct LibpodInfo {
     pub host: ::std::option::Option<HostInfo>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub plugins: ::std::option::Option<Plugins>,
-    #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::serde_json::Map::is_empty"
+    )]
     pub registries: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub store: ::std::option::Option<StoreInfo>,
@@ -6181,6 +6579,7 @@ pub struct LinuxBlockIo {
     #[serde(
         rename = "throttleReadBpsDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub throttle_read_bps_device: ::std::vec::Vec<LinuxThrottleDevice>,
@@ -6188,6 +6587,7 @@ pub struct LinuxBlockIo {
     #[serde(
         rename = "throttleReadIOPSDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub throttle_read_iops_device: ::std::vec::Vec<LinuxThrottleDevice>,
@@ -6195,6 +6595,7 @@ pub struct LinuxBlockIo {
     #[serde(
         rename = "throttleWriteBpsDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub throttle_write_bps_device: ::std::vec::Vec<LinuxThrottleDevice>,
@@ -6202,6 +6603,7 @@ pub struct LinuxBlockIo {
     #[serde(
         rename = "throttleWriteIOPSDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub throttle_write_iops_device: ::std::vec::Vec<LinuxThrottleDevice>,
@@ -6212,6 +6614,7 @@ pub struct LinuxBlockIo {
     #[serde(
         rename = "weightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub weight_device: ::std::vec::Vec<LinuxWeightDevice>,
@@ -6444,7 +6847,11 @@ pub struct LinuxNetwork {
     )]
     pub class_id: ::std::option::Option<i64>,
     #[doc = "Set priority of network traffic for container"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub priorities: ::std::vec::Vec<LinuxInterfacePriority>,
 }
 #[doc = "LinuxPersonality represents the Linux personality syscall input"]
@@ -6453,7 +6860,11 @@ pub struct LinuxPersonality {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub domain: ::std::option::Option<LinuxPersonalityDomain>,
     #[doc = "Additional flags"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub flags: ::std::vec::Vec<LinuxPersonalityFlag>,
 }
 #[doc = "`LinuxPersonalityDomain`"]
@@ -6572,12 +6983,17 @@ pub struct LinuxResources {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cpu: ::std::option::Option<LinuxCpu>,
     #[doc = "Devices configures the device allowlist."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<LinuxDeviceCgroup>,
     #[doc = "Hugetlb limits (in bytes). Default to reservation limits if supported."]
     #[serde(
         rename = "hugepageLimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub hugepage_limits: ::std::vec::Vec<LinuxHugepageLimit>,
@@ -6588,10 +7004,18 @@ pub struct LinuxResources {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pids: ::std::option::Option<LinuxPids>,
     #[doc = "Rdma resource restriction configuration.\nLimits are a set of key value pairs that define RDMA resource limits,\nwhere the key is device name and value is resource limits."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub rdma: ::std::collections::HashMap<::std::string::String, LinuxRdma>,
     #[doc = "Unified resources."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub unified: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
 #[doc = "LinuxThrottleDevice struct holds a `major:minor rate_per_second` pair"]
@@ -6645,6 +7069,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Command",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub command: ::std::vec::Vec<::std::string::String>,
@@ -6709,6 +7134,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -6716,6 +7142,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Mounts",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mounts: ::std::vec::Vec<::std::string::String>,
@@ -6723,6 +7150,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Names",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub names: ::std::vec::Vec<::std::string::String>,
@@ -6735,6 +7163,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub networks: ::std::vec::Vec<::std::string::String>,
@@ -6754,6 +7183,7 @@ pub struct ListContainer {
     #[serde(
         rename = "Ports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ports: ::std::vec::Vec<PortMapping>,
@@ -6853,6 +7283,7 @@ pub struct ListPodsReport {
     #[serde(
         rename = "Containers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub containers: ::std::vec::Vec<ListPodContainer>,
@@ -6871,6 +7302,7 @@ pub struct ListPodsReport {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -6888,6 +7320,7 @@ pub struct ListPodsReport {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub networks: ::std::vec::Vec<::std::string::String>,
@@ -6904,6 +7337,7 @@ pub struct ListResponse {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volumes: ::std::vec::Vec<Volume>,
@@ -6911,6 +7345,7 @@ pub struct ListResponse {
     #[serde(
         rename = "Warnings",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub warnings: ::std::vec::Vec<::std::string::String>,
@@ -6921,6 +7356,7 @@ pub struct LogConfig {
     #[serde(
         rename = "Config",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub config: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -6937,7 +7373,11 @@ pub struct LogConfigLibpod {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub driver: ::std::option::Option<::std::string::String>,
     #[doc = "A set of options to accompany the log driver.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "LogPath is the path the container's logs will be stored at.\nOnly available if LogDriver is set to \"json-file\" or \"k8s-file\".\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -6950,10 +7390,18 @@ pub struct LogConfigLibpod {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ManifestAddArtifactOptions {
     #[doc = "Annotation to add to the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "Annotations to add to the item in the manifest list by a map which is preferred over Annotation"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Arch overrides the architecture for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -6967,7 +7415,11 @@ pub struct ManifestAddArtifactOptions {
     pub artifact_config_type: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_exclude_titles: ::std::option::Option<bool>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub artifact_files: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_layer_type: ::std::option::Option<::std::string::String>,
@@ -6977,10 +7429,18 @@ pub struct ManifestAddArtifactOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_type: ::std::option::Option<::std::string::String>,
     #[doc = "Feature list for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub features: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotation is a slice of key=value annotations to add to the manifest list itself"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub index_annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotations is a map of key:value annotations to add to the manifest list itself, by a map which is preferred over IndexAnnotation"]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
@@ -6990,7 +7450,11 @@ pub struct ManifestAddArtifactOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub os: ::std::option::Option<::std::string::String>,
     #[doc = "OS features for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
     #[doc = "OSVersion overrides the operating system for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7009,22 +7473,42 @@ pub struct ManifestAddOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub all: ::std::option::Option<bool>,
     #[doc = "Annotation to add to the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "Annotations to add to the item in the manifest list by a map which is preferred over Annotation"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Arch overrides the architecture for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub arch: ::std::option::Option<::std::string::String>,
     #[doc = "Feature list for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub features: ::std::vec::Vec<::std::string::String>,
     #[doc = "Images is an optional list of image references to add to manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub images: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotation is a slice of key=value annotations to add to the manifest list itself"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub index_annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotations is a map of key:value annotations to add to the manifest list itself, by a map which is preferred over IndexAnnotation"]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
@@ -7034,7 +7518,11 @@ pub struct ManifestAddOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub os: ::std::option::Option<::std::string::String>,
     #[doc = "OS features for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
     #[doc = "OSVersion overrides the operating system for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7050,19 +7538,35 @@ pub struct ManifestAddOptions {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ManifestAnnotateOptions {
     #[doc = "Annotation to add to the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "Annotations to add to the item in the manifest list by a map which is preferred over Annotation"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Arch overrides the architecture for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub arch: ::std::option::Option<::std::string::String>,
     #[doc = "Feature list for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub features: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotation is a slice of key=value annotations to add to the manifest list itself"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub index_annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotations is a map of key:value annotations to add to the manifest list itself, by a map which is preferred over IndexAnnotation"]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
@@ -7072,7 +7576,11 @@ pub struct ManifestAnnotateOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub os: ::std::option::Option<::std::string::String>,
     #[doc = "OS features for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
     #[doc = "OSVersion overrides the operating system for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7132,10 +7640,18 @@ pub struct ManifestModifyOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub all: ::std::option::Option<bool>,
     #[doc = "Annotation to add to the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "Annotations to add to the item in the manifest list by a map which is preferred over Annotation"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Arch overrides the architecture for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7149,7 +7665,11 @@ pub struct ManifestModifyOptions {
     pub artifact_config_type: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_exclude_titles: ::std::option::Option<bool>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub artifact_files: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_layer_type: ::std::option::Option<::std::string::String>,
@@ -7159,13 +7679,25 @@ pub struct ManifestModifyOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub artifact_type: ::std::option::Option<::std::string::String>,
     #[doc = "Feature list for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub features: ::std::vec::Vec<::std::string::String>,
     #[doc = "Images is an optional list of image references to add to manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub images: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotation is a slice of key=value annotations to add to the manifest list itself"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub index_annotation: ::std::vec::Vec<::std::string::String>,
     #[doc = "IndexAnnotations is a map of key:value annotations to add to the manifest list itself, by a map which is preferred over IndexAnnotation"]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
@@ -7177,7 +7709,11 @@ pub struct ManifestModifyOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub os: ::std::option::Option<::std::string::String>,
     #[doc = "OS features for the item in the manifest list"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
     #[doc = "OSVersion overrides the operating system for the item in the manifest list"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7193,16 +7729,28 @@ pub struct ManifestModifyOptions {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ManifestModifyReport {
     #[doc = "Errors associated with operation"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub errors: ::std::vec::Vec<::std::string::String>,
     #[doc = "Files added to manifest list, otherwise not provided."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub files: ::std::vec::Vec<::std::string::String>,
     #[doc = "Manifest List ID"]
     #[serde(rename = "Id", skip_serializing_if = "::std::option::Option::is_none")]
     pub id: ::std::option::Option<::std::string::String>,
     #[doc = "Images added to or removed from manifest list, otherwise not provided."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub images: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`ManifestPushReport`"]
@@ -7249,6 +7797,7 @@ pub struct ManifestRemoveReport {
     #[serde(
         rename = "Deleted",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub deleted: ::std::vec::Vec<::std::string::String>,
@@ -7256,6 +7805,7 @@ pub struct ManifestRemoveReport {
     #[serde(
         rename = "Errors",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errors: ::std::vec::Vec<::std::string::String>,
@@ -7269,6 +7819,7 @@ pub struct ManifestRemoveReport {
     #[serde(
         rename = "Untagged",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub untagged: ::std::vec::Vec<::std::string::String>,
@@ -7466,6 +8017,7 @@ pub struct NamedVolume {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub options: ::std::vec::Vec<::std::string::String>,
@@ -7541,31 +8093,59 @@ pub struct NetInterface {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub mac_address: ::std::option::Option<::std::string::String>,
     #[doc = "Subnets list of assigned subnets with their gateway."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub subnets: ::std::vec::Vec<NetAddress>,
 }
 #[doc = "NetOptions reflect the shared network options between\npods and containers"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct NetOptions {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostadd: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub hosts_file: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub netns: ::std::option::Option<Namespace>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub network_alias: ::std::vec::Vec<::std::string::String>,
     #[doc = "NetworkOptions are additional options for each network"]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
     pub network_options:
         ::std::collections::HashMap<::std::string::String, ::std::vec::Vec<::std::string::String>>,
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub networks: ::std::collections::HashMap<::std::string::String, PerNetworkOptions>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub no_manage_hostname: ::std::option::Option<bool>,
@@ -7573,7 +8153,11 @@ pub struct NetOptions {
     pub no_manage_hosts: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub no_manage_resolv_conf: ::std::option::Option<bool>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub portmappings: ::std::vec::Vec<PortMapping>,
 }
 #[doc = "`Network`"]
@@ -7595,31 +8179,55 @@ pub struct Network {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub internal: ::std::option::Option<bool>,
     #[doc = "IPAMOptions contains options used for the ip assignment."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub ipam_options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "IPv6Enabled if set to true an ipv6 subnet should be created for this net."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipv6_enabled: ::std::option::Option<bool>,
     #[doc = "Labels is a set of key-value labels that have been applied to the\nNetwork."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Name of the Network."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub name: ::std::option::Option<::std::string::String>,
     #[doc = "List of custom DNS server for podman's DNS resolver at network level,\nall the containers attached to this network will consider resolvers\nconfigured at network level."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub network_dns_servers: ::std::vec::Vec<::std::string::String>,
     #[doc = "NetworkInterface is the network interface name on the host."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub network_interface: ::std::option::Option<::std::string::String>,
     #[doc = "Options is a set of key-value options that have been applied to\nthe Network."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Routes to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub routes: ::std::vec::Vec<Route>,
     #[doc = "Subnets to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub subnets: ::std::vec::Vec<Subnet>,
 }
 #[doc = "`NetworkBackend`"]
@@ -7667,7 +8275,11 @@ impl ::std::str::FromStr for NetworkBackend {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct NetworkConnectOptions {
     #[doc = "Aliases contains a list of names which the dns server should resolve\nto this container. Should only be set when DNSEnabled is true on the Network.\nIf aliases are set but there is no dns support for this network the\nnetwork interface implementation should ignore this and NOT error.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub aliases: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub container: ::std::option::Option<::std::string::String>,
@@ -7675,10 +8287,18 @@ pub struct NetworkConnectOptions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub interface_name: ::std::option::Option<::std::string::String>,
     #[doc = "Driver-specific options for this container."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "StaticIPs for this container. Optional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub static_ips: ::std::vec::Vec<::std::string::String>,
     #[doc = "StaticMac for this container. Optional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7688,7 +8308,11 @@ pub struct NetworkConnectOptions {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct NetworkContainerInfo {
     #[doc = "Interfaces configured for this container with their addresses"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub interfaces: ::std::collections::HashMap<::std::string::String, NetInterface>,
     #[doc = "Name of the container"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7713,31 +8337,55 @@ pub struct NetworkCreateLibpod {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub internal: ::std::option::Option<bool>,
     #[doc = "IPAMOptions contains options used for the ip assignment."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub ipam_options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "IPv6Enabled if set to true an ipv6 subnet should be created for this net."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipv6_enabled: ::std::option::Option<bool>,
     #[doc = "Labels is a set of key-value labels that have been applied to the\nNetwork."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Name of the Network."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub name: ::std::option::Option<::std::string::String>,
     #[doc = "List of custom DNS server for podman's DNS resolver at network level,\nall the containers attached to this network will consider resolvers\nconfigured at network level."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub network_dns_servers: ::std::vec::Vec<::std::string::String>,
     #[doc = "NetworkInterface is the network interface name on the host."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub network_interface: ::std::option::Option<::std::string::String>,
     #[doc = "Options is a set of key-value options that have been applied to\nthe Network."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Routes to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub routes: ::std::vec::Vec<Route>,
     #[doc = "Subnets to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub subnets: ::std::vec::Vec<Subnet>,
 }
 #[doc = "`NetworkInfo`"]
@@ -7757,7 +8405,11 @@ pub struct NetworkInfo {
 #[doc = "`NetworkInspectReport`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct NetworkInspectReport {
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub containers: ::std::collections::HashMap<::std::string::String, NetworkContainerInfo>,
     #[doc = "Created contains the timestamp when this network was created."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -7775,31 +8427,55 @@ pub struct NetworkInspectReport {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub internal: ::std::option::Option<bool>,
     #[doc = "IPAMOptions contains options used for the ip assignment."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub ipam_options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "IPv6Enabled if set to true an ipv6 subnet should be created for this net."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipv6_enabled: ::std::option::Option<bool>,
     #[doc = "Labels is a set of key-value labels that have been applied to the\nNetwork."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Name of the Network."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub name: ::std::option::Option<::std::string::String>,
     #[doc = "List of custom DNS server for podman's DNS resolver at network level,\nall the containers attached to this network will consider resolvers\nconfigured at network level."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub network_dns_servers: ::std::vec::Vec<::std::string::String>,
     #[doc = "NetworkInterface is the network interface name on the host."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub network_interface: ::std::option::Option<::std::string::String>,
     #[doc = "Options is a set of key-value options that have been applied to\nthe Network."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Routes to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub routes: ::std::vec::Vec<Route>,
     #[doc = "Subnets to use for this network."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub subnets: ::std::vec::Vec<Subnet>,
 }
 #[doc = "`NetworkMode`"]
@@ -7937,6 +8613,7 @@ pub struct NetworkSettings {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, EndpointSettings>,
@@ -7958,12 +8635,14 @@ pub struct NetworkSettings {
     #[serde(
         rename = "SecondaryIPv6Addresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_i_pv6_addresses: ::std::vec::Vec<Address>,
     #[serde(
         rename = "SecondaryIPAddresses",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secondary_ip_addresses: ::std::vec::Vec<Address>,
@@ -7971,9 +8650,17 @@ pub struct NetworkSettings {
 #[doc = "NetworkUpdateOptions describes options to update a network"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct NetworkUpdateOptions {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub adddnsservers: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub removednsservers: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "NetworkingConfig represents the container's networking configuration for each of its interfaces\nCarries the networking configs specified in the `docker run` and `docker network connect` commands"]
@@ -7982,6 +8669,7 @@ pub struct NetworkingConfig {
     #[serde(
         rename = "EndpointsConfig",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub endpoints_config: ::std::collections::HashMap<::std::string::String, EndpointSettings>,
@@ -8005,7 +8693,11 @@ pub struct OverlayVolume {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub destination: ::std::option::Option<::std::string::String>,
     #[doc = "Options holds overlay volume options."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub options: ::std::vec::Vec<::std::string::String>,
     #[doc = "Source specifies the source path of the mount."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8036,16 +8728,28 @@ pub struct PeerInfo {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct PerNetworkOptions {
     #[doc = "Aliases contains a list of names which the dns server should resolve\nto this container. Should only be set when DNSEnabled is true on the Network.\nIf aliases are set but there is no dns support for this network the\nnetwork interface implementation should ignore this and NOT error.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub aliases: ::std::vec::Vec<::std::string::String>,
     #[doc = "InterfaceName for this container. Required in the backend.\nOptional in the frontend. Will be filled with ethX (where X is a integer) when empty."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub interface_name: ::std::option::Option<::std::string::String>,
     #[doc = "Driver-specific options for this container."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "StaticIPs for this container. Optional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub static_ips: ::std::vec::Vec<::std::string::String>,
     #[doc = "StaticMac for this container. Optional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8105,6 +8809,7 @@ pub struct Platform {
     #[serde(
         rename = "os.features",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
@@ -8125,6 +8830,7 @@ pub struct PlayKubePod {
     #[serde(
         rename = "ContainerErrors",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub container_errors: ::std::vec::Vec<::std::string::String>,
@@ -8132,6 +8838,7 @@ pub struct PlayKubePod {
     #[serde(
         rename = "Containers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub containers: ::std::vec::Vec<::std::string::String>,
@@ -8142,6 +8849,7 @@ pub struct PlayKubePod {
     #[serde(
         rename = "InitContainers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub init_containers: ::std::vec::Vec<::std::string::String>,
@@ -8149,6 +8857,7 @@ pub struct PlayKubePod {
     #[serde(
         rename = "Logs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub logs: ::std::vec::Vec<::std::string::String>,
@@ -8166,18 +8875,21 @@ pub struct PlayKubeReport {
     #[serde(
         rename = "Pods",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub pods: ::std::vec::Vec<PlayKubePod>,
     #[serde(
         rename = "RmReport",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub rm_report: ::std::vec::Vec<PodRmReport>,
     #[serde(
         rename = "SecretRmReport",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secret_rm_report: ::std::vec::Vec<SecretRmReport>,
@@ -8185,6 +8897,7 @@ pub struct PlayKubeReport {
     #[serde(
         rename = "Secrets",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub secrets: ::std::vec::Vec<PlaySecret>,
@@ -8197,12 +8910,14 @@ pub struct PlayKubeReport {
     #[serde(
         rename = "StopReport",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub stop_report: ::std::vec::Vec<PodStopReport>,
     #[serde(
         rename = "VolumeRmReport",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volume_rm_report: ::std::vec::Vec<VolumeRmReport>,
@@ -8210,6 +8925,7 @@ pub struct PlayKubeReport {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volumes: ::std::vec::Vec<PlayKubeVolume>,
@@ -8274,10 +8990,10 @@ pub struct PluginConfig {
     #[serde(rename = "Documentation")]
     pub documentation: ::std::string::String,
     #[doc = "entrypoint"]
-    #[serde(rename = "Entrypoint")]
+    #[serde(deserialize_with = "null_default", rename = "Entrypoint")]
     pub entrypoint: ::std::vec::Vec<::std::string::String>,
     #[doc = "env"]
-    #[serde(rename = "Env")]
+    #[serde(deserialize_with = "null_default", rename = "Env")]
     pub env: ::std::vec::Vec<PluginEnv>,
     #[serde(rename = "Interface")]
     pub interface: PluginConfigInterface,
@@ -8287,7 +9003,7 @@ pub struct PluginConfig {
     #[serde(rename = "Linux")]
     pub linux: PluginConfigLinux,
     #[doc = "mounts"]
-    #[serde(rename = "Mounts")]
+    #[serde(deserialize_with = "null_default", rename = "Mounts")]
     pub mounts: ::std::vec::Vec<PluginMount>,
     #[serde(rename = "Network")]
     pub network: PluginConfigNetwork,
@@ -8318,10 +9034,10 @@ pub struct PluginConfigArgs {
     #[serde(rename = "Name")]
     pub name: ::std::string::String,
     #[doc = "settable"]
-    #[serde(rename = "Settable")]
+    #[serde(deserialize_with = "null_default", rename = "Settable")]
     pub settable: ::std::vec::Vec<::std::string::String>,
     #[doc = "value"]
-    #[serde(rename = "Value")]
+    #[serde(deserialize_with = "null_default", rename = "Value")]
     pub value: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "PluginConfigInterface The interface between Docker and the plugin"]
@@ -8337,7 +9053,7 @@ pub struct PluginConfigInterface {
     #[serde(rename = "Socket")]
     pub socket: ::std::string::String,
     #[doc = "types"]
-    #[serde(rename = "Types")]
+    #[serde(deserialize_with = "null_default", rename = "Types")]
     pub types: ::std::vec::Vec<PluginInterfaceType>,
 }
 #[doc = "PluginConfigLinux plugin config linux"]
@@ -8347,10 +9063,10 @@ pub struct PluginConfigLinux {
     #[serde(rename = "AllowAllDevices")]
     pub allow_all_devices: bool,
     #[doc = "capabilities"]
-    #[serde(rename = "Capabilities")]
+    #[serde(deserialize_with = "null_default", rename = "Capabilities")]
     pub capabilities: ::std::vec::Vec<::std::string::String>,
     #[doc = "devices"]
-    #[serde(rename = "Devices")]
+    #[serde(deserialize_with = "null_default", rename = "Devices")]
     pub devices: ::std::vec::Vec<PluginDevice>,
 }
 #[doc = "PluginConfigNetwork plugin config network"]
@@ -8364,7 +9080,11 @@ pub struct PluginConfigNetwork {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct PluginConfigRootfs {
     #[doc = "diff ids"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub diff_ids: ::std::vec::Vec<::std::string::String>,
     #[doc = "type"]
     #[serde(
@@ -8396,7 +9116,7 @@ pub struct PluginDevice {
     #[serde(rename = "Path")]
     pub path: ::std::string::String,
     #[doc = "settable"]
-    #[serde(rename = "Settable")]
+    #[serde(deserialize_with = "null_default", rename = "Settable")]
     pub settable: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "PluginEnv plugin env"]
@@ -8409,7 +9129,7 @@ pub struct PluginEnv {
     #[serde(rename = "Name")]
     pub name: ::std::string::String,
     #[doc = "settable"]
-    #[serde(rename = "Settable")]
+    #[serde(deserialize_with = "null_default", rename = "Settable")]
     pub settable: ::std::vec::Vec<::std::string::String>,
     #[doc = "value"]
     #[serde(rename = "Value")]
@@ -8441,10 +9161,10 @@ pub struct PluginMount {
     #[serde(rename = "Name")]
     pub name: ::std::string::String,
     #[doc = "options"]
-    #[serde(rename = "Options")]
+    #[serde(deserialize_with = "null_default", rename = "Options")]
     pub options: ::std::vec::Vec<::std::string::String>,
     #[doc = "settable"]
-    #[serde(rename = "Settable")]
+    #[serde(deserialize_with = "null_default", rename = "Settable")]
     pub settable: ::std::vec::Vec<::std::string::String>,
     #[doc = "source"]
     #[serde(rename = "Source")]
@@ -8457,29 +9177,45 @@ pub struct PluginMount {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct PluginSettings {
     #[doc = "args"]
-    #[serde(rename = "Args")]
+    #[serde(deserialize_with = "null_default", rename = "Args")]
     pub args: ::std::vec::Vec<::std::string::String>,
     #[doc = "devices"]
-    #[serde(rename = "Devices")]
+    #[serde(deserialize_with = "null_default", rename = "Devices")]
     pub devices: ::std::vec::Vec<PluginDevice>,
     #[doc = "env"]
-    #[serde(rename = "Env")]
+    #[serde(deserialize_with = "null_default", rename = "Env")]
     pub env: ::std::vec::Vec<::std::string::String>,
     #[doc = "mounts"]
-    #[serde(rename = "Mounts")]
+    #[serde(deserialize_with = "null_default", rename = "Mounts")]
     pub mounts: ::std::vec::Vec<PluginMount>,
 }
 #[doc = "`Plugins`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct Plugins {
     #[doc = "Authorization is provided for compatibility, will always be nil as Podman has no daemon"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub authorization: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub log: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub network: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volume: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`PodBasicConfig`"]
@@ -8492,7 +9228,11 @@ pub struct PodBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub hostname: ::std::option::Option<::std::string::String>,
     #[doc = "InfraCommand sets the command that will be used to start the infra\ncontainer.\nIf not set, the default set in the Libpod configuration file will be\nused.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub infra_command: ::std::vec::Vec<::std::string::String>,
     #[doc = "InfraConmonPidFile is a custom path to store the infra container's\nconmon PID."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8506,7 +9246,11 @@ pub struct PodBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipcns: ::std::option::Option<Namespace>,
     #[doc = "Labels are key-value pairs that are used to add metadata to pods.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Name is the name of the pod.\nIf not provided, a name will be generated when the pod is created.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8516,10 +9260,18 @@ pub struct PodBasicConfig {
     pub no_infra: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pidns: ::std::option::Option<Namespace>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub pod_create_command: ::std::vec::Vec<::std::string::String>,
     #[doc = "Devices contains user specified Devices to be added to the Pod"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub pod_devices: ::std::vec::Vec<::std::string::String>,
     #[doc = "RestartPolicy is the pod's restart policy - an action which\nwill be taken when one or all the containers in the pod exits.\nIf not given, the default policy will be set to Always, which\nrestarts the containers in the pod when they exit indefinitely.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8531,10 +9283,18 @@ pub struct PodBasicConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub share_parent: ::std::option::Option<bool>,
     #[doc = "SharedNamespaces instructs the pod to share a set of namespaces.\nShared namespaces will be joined (by default) by every container\nwhich joins the pod.\nIf not set and NoInfra is false, the pod will set a default set of\nnamespaces to share.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub shared_namespaces: ::std::vec::Vec<::std::string::String>,
     #[doc = "Sysctl sets kernel parameters for the pod"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub sysctl: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub userns: ::std::option::Option<Namespace>,
@@ -8563,11 +9323,23 @@ pub struct PodCreateOptions {
     pub cpus: ::std::option::Option<f64>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cpuset_cpus: ::std::option::Option<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub create_command: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub device_read_bps: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub exit_policy: ::std::option::Option<::std::string::String>,
@@ -8579,7 +9351,11 @@ pub struct PodCreateOptions {
     pub infra_image: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipc: ::std::option::Option<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub name: ::std::option::Option<::std::string::String>,
@@ -8589,19 +9365,39 @@ pub struct PodCreateOptions {
     pub pid: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub restart: ::std::option::Option<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub share: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub share_parent: ::std::option::Option<bool>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub sysctl: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub uts: ::std::option::Option<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volume: ::std::vec::Vec<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`PodKillReport`"]
@@ -8610,6 +9406,7 @@ pub struct PodKillReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -8620,19 +9417,39 @@ pub struct PodKillReport {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct PodNetworkConfig {
     #[doc = "CNINetworks is a list of CNI networks to join the container to.\nIf this list is empty, the default CNI network will be joined\ninstead. If at least one entry is present, we will not join the\ndefault network (unless it is part of this list).\nOnly available if NetNS is set to bridge.\nOptional.\nDeprecated: as of podman 4.0 use \"Networks\" instead."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cni_networks: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSOption is a set of DNS options that will be used in the infra\ncontainer's resolv.conf, which will, by default, be shared with all\ncontainers in the pod.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSSearch is a set of DNS search domains that will be used in the\ninfra container's resolv.conf, which will, by default, be shared with\nall containers in the pod.\nIf not provided, DNS search domains from the host's resolv.conf will\nbe used.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSServer is a set of DNS servers that will be used in the infra\ncontainer's resolv.conf, which will, by default, be shared with all\ncontainers in the pod.\nIf not provided, the host's DNS servers will be used, unless the only\nserver set is a localhost address. As the container cannot connect to\nthe host's localhost, a default server will instead be set.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
     #[doc = "HostAdd is a set of hosts that will be added to the infra container's\netc/hosts that will, by default, be shared with all containers in\nthe pod.\nConflicts with NoInfra=true and NoManageHosts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostadd: ::std::vec::Vec<::std::string::String>,
     #[doc = "HostsFile is the base file to create the `/etc/hosts` file inside the infra container.\nThis must either be an absolute path to a file on the host system, or one of the\nspecial flags `image` or `none`.\nIf it is empty it defaults to the base_hosts_file configuration in containers.conf.\nConflicts with NoInfra=true and NoManageHosts.\nOptional."]
     #[serde(
@@ -8650,6 +9467,7 @@ pub struct PodNetworkConfig {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, PerNetworkOptions>,
@@ -8663,7 +9481,11 @@ pub struct PodNetworkConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub no_manage_resolv_conf: ::std::option::Option<bool>,
     #[doc = "PortMappings is a set of ports to map into the infra container.\nAs, by default, containers share their network with the infra\ncontainer, this will forward the ports to the entire pod.\nOnly available if NetNS is set to Bridge, Slirp, or Pasta.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub portmappings: ::std::vec::Vec<PortMapping>,
 }
 #[doc = "`PodPauseReport`"]
@@ -8672,6 +9494,7 @@ pub struct PodPauseReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -8712,6 +9535,7 @@ pub struct PodRestartReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -8728,6 +9552,7 @@ pub struct PodRmReport {
     #[serde(
         rename = "RemovedCtrs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub removed_ctrs: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -8737,7 +9562,11 @@ pub struct PodRmReport {
 pub struct PodSecurityConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub idmappings: ::std::option::Option<IdMappingOptions>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "PodSpecGenerator describes options to create a pod"]
@@ -8747,7 +9576,11 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cgroup_parent: ::std::option::Option<::std::string::String>,
     #[doc = "CNINetworks is a list of CNI networks to join the container to.\nIf this list is empty, the default CNI network will be joined\ninstead. If at least one entry is present, we will not join the\ndefault network (unless it is part of this list).\nOnly available if NetNS is set to bridge.\nOptional.\nDeprecated: as of podman 4.0 use \"Networks\" instead."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cni_networks: ::std::vec::Vec<::std::string::String>,
     #[doc = "CPU period of the cpuset, determined by --cpus"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8756,19 +9589,35 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cpu_quota: ::std::option::Option<i64>,
     #[doc = "DNSOption is a set of DNS options that will be used in the infra\ncontainer's resolv.conf, which will, by default, be shared with all\ncontainers in the pod.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSSearch is a set of DNS search domains that will be used in the\ninfra container's resolv.conf, which will, by default, be shared with\nall containers in the pod.\nIf not provided, DNS search domains from the host's resolv.conf will\nbe used.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSServer is a set of DNS servers that will be used in the infra\ncontainer's resolv.conf, which will, by default, be shared with all\ncontainers in the pod.\nIf not provided, the host's DNS servers will be used, unless the only\nserver set is a localhost address. As the container cannot connect to\nthe host's localhost, a default server will instead be set.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
     #[doc = "ExitPolicy determines the pod's exit and stop behaviour."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub exit_policy: ::std::option::Option<::std::string::String>,
     #[doc = "HostAdd is a set of hosts that will be added to the infra container's\netc/hosts that will, by default, be shared with all containers in\nthe pod.\nConflicts with NoInfra=true and NoManageHosts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostadd: ::std::vec::Vec<::std::string::String>,
     #[doc = "Hostname is the pod's hostname. If not set, the name of the pod will\nbe used (if a name was not provided here, the name auto-generated for\nthe pod will be used). This will be used by the infra container and\nall containers in the pod as long as the UTS namespace is shared.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8782,10 +9631,18 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub idmappings: ::std::option::Option<IdMappingOptions>,
     #[doc = "Image volumes bind-mount a container-image mount into the pod's infra container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub image_volumes: ::std::vec::Vec<ImageVolume>,
     #[doc = "InfraCommand sets the command that will be used to start the infra\ncontainer.\nIf not set, the default set in the Libpod configuration file will be\nused.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub infra_command: ::std::vec::Vec<::std::string::String>,
     #[doc = "InfraConmonPidFile is a custom path to store the infra container's\nconmon PID."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8799,10 +9656,18 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub ipcns: ::std::option::Option<Namespace>,
     #[doc = "Labels are key-value pairs that are used to add metadata to pods.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Mounts are mounts that will be added to the pod.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mounts: ::std::vec::Vec<Mount>,
     #[doc = "Name is the name of the pod.\nIf not provided, a name will be generated when the pod is created.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8817,6 +9682,7 @@ pub struct PodSpecGenerator {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, PerNetworkOptions>,
@@ -8833,17 +9699,33 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub no_manage_resolv_conf: ::std::option::Option<bool>,
     #[doc = "Overlay volumes are named volumes that will be added to the pod.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub overlay_volumes: ::std::vec::Vec<OverlayVolume>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pidns: ::std::option::Option<Namespace>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub pod_create_command: ::std::vec::Vec<::std::string::String>,
     #[doc = "Devices contains user specified Devices to be added to the Pod"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub pod_devices: ::std::vec::Vec<::std::string::String>,
     #[doc = "PortMappings is a set of ports to map into the infra container.\nAs, by default, containers share their network with the infra\ncontainer, this will forward the ports to the entire pod.\nOnly available if NetNS is set to Bridge, Slirp, or Pasta.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub portmappings: ::std::vec::Vec<PortMapping>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub resource_limits: ::std::option::Option<LinuxResources>,
@@ -8853,7 +9735,11 @@ pub struct PodSpecGenerator {
     #[doc = "RestartRetries is the number of attempts that will be made to restart\nthe container.\nOnly available when RestartPolicy is set to \"on-failure\".\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub restart_tries: ::std::option::Option<i64>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub security_opt: ::std::vec::Vec<::std::string::String>,
     #[doc = "The ID of the pod's service container."]
     #[serde(
@@ -8865,7 +9751,11 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub share_parent: ::std::option::Option<bool>,
     #[doc = "SharedNamespaces instructs the pod to share a set of namespaces.\nShared namespaces will be joined (by default) by every container\nwhich joins the pod.\nIf not set and NoInfra is false, the pod will set a default set of\nnamespaces to share.\nConflicts with NoInfra=true.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub shared_namespaces: ::std::vec::Vec<::std::string::String>,
     #[doc = "ShmSize is the size of the tmpfs to mount in at /dev/shm, in bytes.\nConflicts with ShmSize if IpcNS is not private.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -8874,7 +9764,11 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub shm_size_systemd: ::std::option::Option<i64>,
     #[doc = "Sysctl sets kernel parameters for the pod"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub sysctl: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "ThrottleReadBpsDevice contains the rate at which the devices in the pod can be read from/accessed"]
     #[serde(
@@ -8889,10 +9783,18 @@ pub struct PodSpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub utsns: ::std::option::Option<Namespace>,
     #[doc = "Volumes are named volumes that will be added to the pod.\nThese will supersede Image Volumes and VolumesFrom  volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes: ::std::vec::Vec<NamedVolume>,
     #[doc = "VolumesFrom is a set of containers whose volumes will be added to\nthis pod. The name or ID of the container must be provided, and\nmay optionally be followed by a : and then one or more\ncomma-separated options. Valid options are 'ro', 'rw', and 'z'.\nOptions will be used for all volumes sourced from the container."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`PodStartReport`"]
@@ -8901,6 +9803,7 @@ pub struct PodStartReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -8970,6 +9873,7 @@ pub struct PodStopReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -8985,13 +9889,25 @@ pub struct PodStopReport {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct PodStorageConfig {
     #[doc = "Image volumes bind-mount a container-image mount into the pod's infra container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub image_volumes: ::std::vec::Vec<ImageVolume>,
     #[doc = "Mounts are mounts that will be added to the pod.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mounts: ::std::vec::Vec<Mount>,
     #[doc = "Overlay volumes are named volumes that will be added to the pod.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub overlay_volumes: ::std::vec::Vec<OverlayVolume>,
     #[doc = "ShmSize is the size of the tmpfs to mount in at /dev/shm, in bytes.\nConflicts with ShmSize if IpcNS is not private.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -9000,20 +9916,28 @@ pub struct PodStorageConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub shm_size_systemd: ::std::option::Option<i64>,
     #[doc = "Volumes are named volumes that will be added to the pod.\nThese will supersede Image Volumes and VolumesFrom  volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes: ::std::vec::Vec<NamedVolume>,
     #[doc = "VolumesFrom is a set of containers whose volumes will be added to\nthis pod. The name or ID of the container must be provided, and\nmay optionally be followed by a : and then one or more\ncomma-separated options. Valid options are 'ro', 'rw', and 'z'.\nOptions will be used for all volumes sourced from the container."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`PodTopOkBody`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct PodTopOkBody {
     #[doc = "Each process running in the container, where each is process\nis an array of values corresponding to the titles."]
-    #[serde(rename = "Processes")]
+    #[serde(deserialize_with = "null_default", rename = "Processes")]
     pub processes: ::std::vec::Vec<::std::vec::Vec<::std::string::String>>,
     #[doc = "The ps column titles"]
-    #[serde(rename = "Titles")]
+    #[serde(deserialize_with = "null_default", rename = "Titles")]
     pub titles: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`PodUnpauseReport`"]
@@ -9022,6 +9946,7 @@ pub struct PodUnpauseReport {
     #[serde(
         rename = "Errs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub errs: ::std::vec::Vec<::std::string::String>,
@@ -9288,6 +10213,7 @@ pub struct PublishStatus {
     #[serde(
         rename = "PublishContext",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub publish_context: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -9311,24 +10237,28 @@ pub struct Resources {
     #[serde(
         rename = "BlkioDeviceReadBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceReadIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_i_ops: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_i_ops: ::std::vec::Vec<ThrottleDevice>,
@@ -9340,6 +10270,7 @@ pub struct Resources {
     #[serde(
         rename = "BlkioWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -9399,18 +10330,21 @@ pub struct Resources {
     #[serde(
         rename = "DeviceCgroupRules",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_cgroup_rules: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DeviceRequests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_requests: ::std::vec::Vec<DeviceRequest>,
     #[serde(
         rename = "Devices",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub devices: ::std::vec::Vec<DeviceMapping>,
@@ -9473,6 +10407,7 @@ pub struct Resources {
     #[serde(
         rename = "Ulimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ulimits: ::std::vec::Vec<Ulimit>,
@@ -9538,6 +10473,7 @@ pub struct RootFs {
     #[serde(
         rename = "Layers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub layers: ::std::vec::Vec<Digest>,
@@ -9588,6 +10524,7 @@ pub struct Schema2HealthConfig {
     #[serde(
         rename = "Test",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub test: ::std::vec::Vec<::std::string::String>,
@@ -9600,7 +10537,11 @@ pub struct Schema2HealthConfig {
 #[doc = "This is publicly visible as c/image/manifest.Schema2List.\nInternal users should usually use Schema2List instead."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct Schema2ListPublic {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub manifests: ::std::vec::Vec<Schema2ManifestDescriptor>,
     #[serde(
         rename = "mediaType",
@@ -9627,7 +10568,11 @@ pub struct Schema2ManifestDescriptor {
     pub platform: ::std::option::Option<Schema2PlatformSpec>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub size: ::std::option::Option<i64>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub urls: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "Schema2PlatformSpec describes the platform which a particular manifest is\nspecialized for.\nThis is publicly visible as c/image/manifest.Schema2PlatformSpec."]
@@ -9635,13 +10580,18 @@ pub struct Schema2ManifestDescriptor {
 pub struct Schema2PlatformSpec {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub architecture: ::std::option::Option<::std::string::String>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub features: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub os: ::std::option::Option<::std::string::String>,
     #[serde(
         rename = "os.features",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub os_features: ::std::vec::Vec<::std::string::String>,
@@ -9731,6 +10681,7 @@ pub struct SecretCreate {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -9758,6 +10709,7 @@ pub struct SecretDriverSpec {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -9838,6 +10790,7 @@ pub struct SecretSpec {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -9894,6 +10847,7 @@ pub struct ServiceCreateResponse {
     #[serde(
         rename = "Warnings",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub warnings: ::std::vec::Vec<::std::string::String>,
@@ -9909,12 +10863,14 @@ pub struct ServiceInfo {
     #[serde(
         rename = "Ports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ports: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "Tasks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub tasks: ::std::vec::Vec<Task>,
@@ -9928,6 +10884,7 @@ pub struct ServiceUpdateResponse {
     #[serde(
         rename = "Warnings",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub warnings: ::std::vec::Vec<::std::string::String>,
@@ -10018,7 +10975,11 @@ pub struct SlirpInfo {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct SpecGenerator {
     #[doc = "Annotations are key-value options passed into the container runtime\nthat can be used to trigger special behavior.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub annotations: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "ApparmorProfile is the name of the Apparmor profile the container\nwill use.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10027,10 +10988,18 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub base_hosts_file: ::std::option::Option<::std::string::String>,
     #[doc = "CapAdd are capabilities which will be added to the container.\nConflicts with Privileged.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cap_add: ::std::vec::Vec<::std::string::String>,
     #[doc = "CapDrop are capabilities which will be removed from the container.\nConflicts with Privileged.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cap_drop: ::std::vec::Vec<::std::string::String>,
     #[doc = "CgroupParent is the container's Cgroup parent.\nIf not set, the default for the current cgroup driver will be used.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10041,13 +11010,25 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub cgroups_mode: ::std::option::Option<::std::string::String>,
     #[doc = "ChrootDirs is an additional set of directories that need to be\ntreated as root directories. Standard bind mounts will be mounted\ninto paths relative to these directories.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub chroot_directories: ::std::vec::Vec<::std::string::String>,
     #[doc = "CNINetworks is a list of CNI networks to join the container to.\nIf this list is empty, the default CNI network will be joined\ninstead. If at least one entry is present, we will not join the\ndefault network (unless it is part of this list).\nOnly available if NetNS is set to bridge.\nOptional.\nDeprecated: as of podman 4.0 use \"Networks\" instead."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub cni_networks: ::std::vec::Vec<::std::string::String>,
     #[doc = "Command is the container's command.\nIf not given and Image is specified, this will be populated by the\nimage's configuration.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub command: ::std::vec::Vec<::std::string::String>,
     #[doc = "ConmonPidFile is a path at which a PID file for Conmon will be\nplaced.\nIf not given, a default location will be used.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10056,6 +11037,7 @@ pub struct SpecGenerator {
     #[serde(
         rename = "containerCreateCommand",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub container_create_command: ::std::vec::Vec<::std::string::String>,
@@ -10066,38 +11048,75 @@ pub struct SpecGenerator {
     #[serde(
         rename = "dependencyContainers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub dependency_containers: ::std::vec::Vec<::std::string::String>,
     #[doc = "DeviceCgroupRule are device cgroup rules that allow containers\nto use additional types of devices."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub device_cgroup_rule: ::std::vec::Vec<LinuxDeviceCgroup>,
     #[doc = "Devices are devices that will be added to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<LinuxDevice>,
     #[doc = "DevicesFrom specifies that this container will mount the device(s) from other container(s).\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices_from: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSOptions is a set of DNS options that will be used in the\ncontainer's resolv.conf, replacing the host's DNS options which are\nused by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_option: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSSearch is a set of DNS search domains that will be used in the\ncontainer's resolv.conf, replacing the host's DNS search domains\nwhich are used by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_search: ::std::vec::Vec<::std::string::String>,
     #[doc = "DNSServers is a set of DNS servers that will be used in the\ncontainer's resolv.conf, replacing the host's DNS Servers which are\nused by default.\nConflicts with UseImageResolvConf.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub dns_server: ::std::vec::Vec<::std::string::String>,
     #[doc = "Entrypoint is the container's entrypoint.\nIf not given and Image is specified, this will be populated by the\nimage's configuration.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub entrypoint: ::std::vec::Vec<::std::string::String>,
     #[doc = "Env is a set of environment variables that will be set in the\ncontainer.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub env: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "EnvHost indicates that the host environment should be added to container\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub env_host: ::std::option::Option<bool>,
     #[doc = "EnvMerge takes the specified environment variables from image and preprocess them before injecting them into the\ncontainer.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub envmerge: ::std::vec::Vec<::std::string::String>,
     #[doc = "Expose is a number of ports that will be forwarded to the container\nif PublishExposedPorts is set.\nExpose is a map of uint16 (port number) to a string representing\nprotocol i.e map[uint16]string. Allowed protocols are \"tcp\", \"udp\", and \"sctp\", or some\ncombination of the three separated by commas.\nIf protocol is set to \"\" we will assume TCP.\nOnly available if NetNS is set to Bridge or Slirp, and\nPublishExposedPorts is set.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10106,7 +11125,11 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub group_entry: ::std::option::Option<::std::string::String>,
     #[doc = "Groups are a list of supplemental groups the container's user will\nbe granted access to.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub groups: ::std::vec::Vec<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub health_check_on_failure_action: ::std::option::Option<HealthCheckOnFailureAction>,
@@ -10131,16 +11154,28 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub healthconfig: ::std::option::Option<Schema2HealthConfig>,
     #[doc = "HostDeviceList is used to recreate the mounted device on inherited containers"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub host_device_list: ::std::vec::Vec<LinuxDevice>,
     #[doc = "HostAdd is a set of hosts which will be added to the container's\netc/hosts file.\nConflicts with UseImageHosts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostadd: ::std::vec::Vec<::std::string::String>,
     #[doc = "Hostname is the container's hostname. If not set, the hostname will\nnot be modified (if UtsNS is not private) or will be set to the\ncontainer ID (if UtsNS is private).\nConflicts with UtsNS if UtsNS is not set to private.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub hostname: ::std::option::Option<::std::string::String>,
     #[doc = "HostUsers is a list of host usernames or UIDs to add to the container\netc/passwd file"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub hostusers: ::std::vec::Vec<::std::string::String>,
     #[doc = "EnvHTTPProxy indicates that the http host proxy environment variables\nshould be added to container\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10163,7 +11198,11 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub image_volume_mode: ::std::option::Option<::std::string::String>,
     #[doc = "Image volumes bind-mount a container-image mount into the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub image_volumes: ::std::vec::Vec<ImageVolume>,
     #[doc = "Init specifies that an init binary will be mounted into the\ncontainer, and will be used as PID1.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10185,7 +11224,11 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub label_nested: ::std::option::Option<bool>,
     #[doc = "Labels are key-value pairs that are used to add metadata to\ncontainers.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub log_configuration: ::std::option::Option<LogConfigLibpod>,
@@ -10193,10 +11236,18 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub manage_password: ::std::option::Option<bool>,
     #[doc = "Mask is the path we want to mask in the container. This masks the paths\ngiven in addition to the default list.\nOptional"]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mask: ::std::vec::Vec<::std::string::String>,
     #[doc = "Mounts are mounts that will be added to the container.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub mounts: ::std::vec::Vec<Mount>,
     #[doc = "Name is the name the container will be given.\nIf no name is provided, one will be randomly generated.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10211,6 +11262,7 @@ pub struct SpecGenerator {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, PerNetworkOptions>,
@@ -10224,7 +11276,11 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub oom_score_adj: ::std::option::Option<i64>,
     #[doc = "Overlay volumes are named volumes that will be added to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub overlay_volumes: ::std::vec::Vec<OverlayVolume>,
     #[doc = "PasswdEntry specifies an arbitrary string to append to the container's /etc/passwd file.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10237,19 +11293,31 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pod: ::std::option::Option<::std::string::String>,
     #[doc = "PortBindings is a set of ports to map into the container.\nOnly available if NetNS is set to bridge, slirp, or pasta.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub portmappings: ::std::vec::Vec<PortMapping>,
     #[doc = "Privileged is whether the container is privileged.\nPrivileged does the following:\nAdds all devices on the system to the container.\nAdds all capabilities to the container.\nDisables Seccomp, SELinux, and Apparmor confinement.\n(Though SELinux can be manually re-enabled).\nTODO: this conflicts with things.\nTODO: this does more.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub privileged: ::std::option::Option<bool>,
     #[doc = "ProcOpts are the options used for the proc mount."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub procfs_opts: ::std::vec::Vec<::std::string::String>,
     #[doc = "PublishExposedPorts will publish ports specified in the image to\nrandom unused ports (guaranteed to be above 1024) on the host.\nThis is based on ports set in Expose below, and any ports specified\nby the Image (if one is given).\nOnly available if NetNS is set to Bridge or Slirp.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub publish_image_ports: ::std::option::Option<bool>,
     #[doc = "Rlimits are POSIX rlimits to apply to the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub r_limits: ::std::vec::Vec<PosixRlimit>,
     #[doc = "RawImageName is the user-specified and unprocessed input referring\nto a local or a remote image.\nOptional, but strongly encouraged to be set if Image is set."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10302,13 +11370,25 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub seccomp_profile_path: ::std::option::Option<::std::string::String>,
     #[doc = "EnvSecrets are secrets that will be set as environment variables\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub secret_env: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Secrets are the secrets that will be added to the container\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub secrets: ::std::vec::Vec<Secret>,
     #[doc = "SelinuxProcessLabel is the process label the container will use.\nIf SELinux is enabled and this is not specified, a label will be\nautomatically generated if not specified.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub selinux_opts: ::std::vec::Vec<::std::string::String>,
     #[doc = "ShmSize is the size of the tmpfs to mount in at /dev/shm, in bytes.\nConflicts with ShmSize if IpcNS is not private.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10330,10 +11410,18 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub stop_timeout: ::std::option::Option<i64>,
     #[doc = "StorageOpts is the container's storage options\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub storage_opts: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Sysctl sets kernel parameters for the container"]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub sysctl: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Systemd is whether the container will be started in systemd mode.\nValid options are \"true\", \"false\", and \"always\".\n\"true\" enables this mode only if the binary run in the container is\nsbin/init or systemd. \"always\" unconditionally enables systemd mode.\n\"false\" unconditionally disables systemd mode.\nIf enabled, mounts and stop signal will be modified.\nIf set to \"always\" or set to \"true\" and conditionally triggered,\nconflicts with StopSignal.\nIf not specified, \"false\" will be assumed.\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10383,13 +11471,25 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub umask: ::std::option::Option<::std::string::String>,
     #[doc = "CgroupConf are key-value options passed into the container runtime\nthat are used to configure cgroup v2.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub unified: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Unmask a path in the container. Some paths are masked by default,\npreventing them from being accessed within the container; this undoes\nthat masking. If ALL is passed, all paths will be unmasked.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub unmask: ::std::vec::Vec<::std::string::String>,
     #[doc = "UnsetEnv unsets the specified default environment variables from the image or from built-in or containers.conf\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub unsetenv: ::std::vec::Vec<::std::string::String>,
     #[doc = "UnsetEnvAll unsetall default environment variables from the image or from built-in or containers.conf\nUnsetEnvAll unsets all default environment variables from the image or from built-in\nOptional."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -10414,15 +11514,24 @@ pub struct SpecGenerator {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub volatile: ::std::option::Option<bool>,
     #[doc = "Volumes are named volumes that will be added to the container.\nThese will supersede Image Volumes and VolumesFrom volumes where\nthere are conflicts.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes: ::std::vec::Vec<NamedVolume>,
     #[doc = "VolumesFrom is a set of containers whose volumes will be added to\nthis container. The name or ID of the container must be provided, and\nmay optionally be followed by a : and then one or more\ncomma-separated options. Valid options are 'ro', 'rw', and 'z'.\nOptions will be used for all volumes sourced from the container.\nOptional."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub volumes_from: ::std::vec::Vec<::std::string::String>,
     #[doc = "Weight per cgroup per device, can override BlkioWeight"]
     #[serde(
         rename = "weightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub weight_device: ::std::collections::HashMap<::std::string::String, LinuxWeightDevice>,
@@ -10464,6 +11573,7 @@ pub struct StartupHealthCheck {
     #[serde(
         rename = "Test",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub test: ::std::vec::Vec<::std::string::String>,
@@ -10494,6 +11604,7 @@ pub struct StoreInfo {
     #[serde(
         rename = "graphOptions",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::serde_json::Map::is_empty"
     )]
     pub graph_options: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -10517,6 +11628,7 @@ pub struct StoreInfo {
     #[serde(
         rename = "graphStatus",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub graph_status: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -10591,12 +11703,13 @@ pub struct Summary {
     #[serde(rename = "Id")]
     pub id: ::std::string::String,
     #[doc = "User-defined key/value metadata."]
-    #[serde(rename = "Labels")]
+    #[serde(deserialize_with = "null_default", rename = "Labels")]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Manifests is a list of image manifests available in this image.  It\nprovides a more detailed view of the platform-specific image manifests or\nother image-attached data like build attestations.\n\nWARNING: This is experimental and may change at any time without any backward\ncompatibility."]
     #[serde(
         rename = "Manifests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub manifests: ::std::vec::Vec<ManifestSummary>,
@@ -10604,10 +11717,10 @@ pub struct Summary {
     #[serde(rename = "ParentId")]
     pub parent_id: ::std::string::String,
     #[doc = "List of content-addressable digests of locally available image manifests\nthat the image is referenced from. Multiple manifests can refer to the\nsame image.\n\nThese digests are usually only available if the image was either pulled\nfrom a registry, or if the image was pushed to a registry, which is when\nthe manifest is generated and its digest calculated."]
-    #[serde(rename = "RepoDigests")]
+    #[serde(deserialize_with = "null_default", rename = "RepoDigests")]
     pub repo_digests: ::std::vec::Vec<::std::string::String>,
     #[doc = "List of image names/tags in the local image cache that reference this\nimage.\n\nMultiple image tags can refer to the same image, and this list may be\nempty if no tags reference the image, in which case the image is\n\"untagged\", in which case it can still be referenced by its ID."]
-    #[serde(rename = "RepoTags")]
+    #[serde(deserialize_with = "null_default", rename = "RepoTags")]
     pub repo_tags: ::std::vec::Vec<::std::string::String>,
     #[doc = "Total size of image layers that are shared between this image and other\nimages.\n\nThis size is not calculated by default. `-1` indicates that the value\nhas not been set / calculated."]
     #[serde(rename = "SharedSize")]
@@ -10628,6 +11741,7 @@ pub struct SummaryNetworkSettings {
     #[serde(
         rename = "Networks",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub networks: ::std::collections::HashMap<::std::string::String, EndpointSettings>,
@@ -10678,6 +11792,7 @@ pub struct SystemCheckReport {
     #[serde(
         rename = "RemovedLayers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub removed_layers: ::std::vec::Vec<::std::string::String>,
@@ -10717,6 +11832,7 @@ pub struct SystemComponentVersion {
     #[serde(
         rename = "Components",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub components: ::std::vec::Vec<ComponentVersion>,
@@ -10773,6 +11889,7 @@ pub struct SystemDfContainerReport {
     #[serde(
         rename = "Command",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub command: ::std::vec::Vec<::std::string::String>,
@@ -10864,12 +11981,14 @@ pub struct SystemDfReport {
     #[serde(
         rename = "Containers",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub containers: ::std::vec::Vec<SystemDfContainerReport>,
     #[serde(
         rename = "Images",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub images: ::std::vec::Vec<SystemDfImageReport>,
@@ -10881,6 +12000,7 @@ pub struct SystemDfReport {
     #[serde(
         rename = "Volumes",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volumes: ::std::vec::Vec<SystemDfVolumeReport>,
@@ -10915,24 +12035,28 @@ pub struct SystemPruneReport {
     #[serde(
         rename = "ContainerPruneReports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub container_prune_reports: ::std::vec::Vec<PruneReport>,
     #[serde(
         rename = "ImagePruneReports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub image_prune_reports: ::std::vec::Vec<PruneReport>,
     #[serde(
         rename = "NetworkPruneReports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub network_prune_reports: ::std::vec::Vec<NetworkPruneReport>,
     #[serde(
         rename = "PodPruneReport",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub pod_prune_report: ::std::vec::Vec<PodPruneReport>,
@@ -10944,6 +12068,7 @@ pub struct SystemPruneReport {
     #[serde(
         rename = "VolumePruneReports",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub volume_prune_reports: ::std::vec::Vec<PruneReport>,
@@ -10964,6 +12089,7 @@ pub struct Task {
     #[serde(
         rename = "Info",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub info: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -10999,6 +12125,7 @@ pub struct TmpfsOptions {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub options: ::std::vec::Vec<::std::vec::Vec<::std::string::String>>,
@@ -11015,6 +12142,7 @@ pub struct Topology {
     #[serde(
         rename = "Segments",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub segments: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11026,6 +12154,7 @@ pub struct TopologyRequirement {
     #[serde(
         rename = "Preferred",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub preferred: ::std::vec::Vec<Topology>,
@@ -11033,6 +12162,7 @@ pub struct TopologyRequirement {
     #[serde(
         rename = "Requisite",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub requisite: ::std::vec::Vec<Topology>,
@@ -11115,6 +12245,7 @@ pub struct TypeMount {
     #[serde(
         rename = "MountFlags",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub mount_flags: ::std::vec::Vec<::std::string::String>,
@@ -11144,24 +12275,28 @@ pub struct UpdateConfig {
     #[serde(
         rename = "BlkioDeviceReadBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceReadIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_read_i_ops: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteBps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_bps: ::std::vec::Vec<ThrottleDevice>,
     #[serde(
         rename = "BlkioDeviceWriteIOps",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_device_write_i_ops: ::std::vec::Vec<ThrottleDevice>,
@@ -11173,6 +12308,7 @@ pub struct UpdateConfig {
     #[serde(
         rename = "BlkioWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blkio_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -11232,18 +12368,21 @@ pub struct UpdateConfig {
     #[serde(
         rename = "DeviceCgroupRules",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_cgroup_rules: ::std::vec::Vec<::std::string::String>,
     #[serde(
         rename = "DeviceRequests",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_requests: ::std::vec::Vec<DeviceRequest>,
     #[serde(
         rename = "Devices",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub devices: ::std::vec::Vec<DeviceMapping>,
@@ -11311,6 +12450,7 @@ pub struct UpdateConfig {
     #[serde(
         rename = "Ulimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub ulimits: ::std::vec::Vec<Ulimit>,
@@ -11322,6 +12462,7 @@ pub struct UpdateContainerDevicesLimits {
     #[serde(
         rename = "BlkIOWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blk_io_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -11329,6 +12470,7 @@ pub struct UpdateContainerDevicesLimits {
     #[serde(
         rename = "DeviceReadBPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_read_b_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11336,6 +12478,7 @@ pub struct UpdateContainerDevicesLimits {
     #[serde(
         rename = "DeviceReadIOPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_read_io_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11343,6 +12486,7 @@ pub struct UpdateContainerDevicesLimits {
     #[serde(
         rename = "DeviceWriteBPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_write_b_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11350,6 +12494,7 @@ pub struct UpdateContainerDevicesLimits {
     #[serde(
         rename = "DeviceWriteIOPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_write_io_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11361,6 +12506,7 @@ pub struct UpdateEntities {
     #[serde(
         rename = "BlkIOWeightDevice",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub blk_io_weight_device: ::std::vec::Vec<WeightDevice>,
@@ -11375,6 +12521,7 @@ pub struct UpdateEntities {
     #[serde(
         rename = "DeviceReadBPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_read_b_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11382,6 +12529,7 @@ pub struct UpdateEntities {
     #[serde(
         rename = "DeviceReadIOPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_read_io_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11389,6 +12537,7 @@ pub struct UpdateEntities {
     #[serde(
         rename = "DeviceWriteBPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_write_b_ps: ::std::vec::Vec<ThrottleDevice>,
@@ -11396,11 +12545,16 @@ pub struct UpdateEntities {
     #[serde(
         rename = "DeviceWriteIOPs",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub device_write_io_ps: ::std::vec::Vec<ThrottleDevice>,
     #[doc = "Devices configures the device allowlist."]
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
     pub devices: ::std::vec::Vec<LinuxDeviceCgroup>,
     #[doc = "HealthCmd set a healthcheck command for the container. ('none' disables the existing healthcheck)"]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -11448,6 +12602,7 @@ pub struct UpdateEntities {
     #[serde(
         rename = "hugepageLimits",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub hugepage_limits: ::std::vec::Vec<LinuxHugepageLimit>,
@@ -11461,10 +12616,18 @@ pub struct UpdateEntities {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub pids: ::std::option::Option<LinuxPids>,
     #[doc = "Rdma resource restriction configuration.\nLimits are a set of key value pairs that define RDMA resource limits,\nwhere the key is device name and value is resource limits."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub rdma: ::std::collections::HashMap<::std::string::String, LinuxRdma>,
     #[doc = "Unified resources."]
-    #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
+    #[serde(
+        deserialize_with = "null_default",
+        default,
+        skip_serializing_if = "::std::collections::HashMap::is_empty"
+    )]
     pub unified: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
 #[doc = "`UpdateHealthCheckConfig`"]
@@ -11635,7 +12798,7 @@ pub struct Volume {
     #[serde(rename = "Driver")]
     pub driver: ::std::string::String,
     #[doc = "User-defined key/value metadata."]
-    #[serde(rename = "Labels")]
+    #[serde(deserialize_with = "null_default", rename = "Labels")]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "Mount path of the volume on the host."]
     #[serde(rename = "Mountpoint")]
@@ -11644,7 +12807,7 @@ pub struct Volume {
     #[serde(rename = "Name")]
     pub name: ::std::string::String,
     #[doc = "The driver specific options used when creating the volume."]
-    #[serde(rename = "Options")]
+    #[serde(deserialize_with = "null_default", rename = "Options")]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "The level at which the volume exists. Either `global` for cluster-wide,\nor `local` for machine level."]
     #[serde(rename = "Scope")]
@@ -11653,6 +12816,7 @@ pub struct Volume {
     #[serde(
         rename = "Status",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::serde_json::Map::is_empty"
     )]
     pub status: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -11690,6 +12854,7 @@ pub struct VolumeConfigResponse {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11733,6 +12898,7 @@ pub struct VolumeConfigResponse {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11746,6 +12912,7 @@ pub struct VolumeConfigResponse {
     #[serde(
         rename = "Status",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::serde_json::Map::is_empty"
     )]
     pub status: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -11772,10 +12939,10 @@ pub struct VolumeCreate {
     #[serde(rename = "Driver")]
     pub driver: ::std::string::String,
     #[doc = "A mapping of driver options and values. These options are\npassed directly to the driver and are driver specific."]
-    #[serde(rename = "DriverOpts")]
+    #[serde(deserialize_with = "null_default", rename = "DriverOpts")]
     pub driver_opts: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "User-defined key/value metadata."]
-    #[serde(rename = "Labels")]
+    #[serde(deserialize_with = "null_default", rename = "Labels")]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     #[doc = "The new volume's name. If not specified, Docker generates a name."]
     #[serde(rename = "Name")]
@@ -11800,6 +12967,7 @@ pub struct VolumeCreateOptions {
     #[serde(
         rename = "Label",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub label: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11807,6 +12975,7 @@ pub struct VolumeCreateOptions {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11820,6 +12989,7 @@ pub struct VolumeCreateOptions {
     #[serde(
         rename = "Options",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub options: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
@@ -11835,6 +13005,7 @@ pub struct VolumeOptions {
     #[serde(
         rename = "Labels",
         default,
+        deserialize_with = "null_default",
         skip_serializing_if = "::std::collections::HashMap::is_empty"
     )]
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
