@@ -6,6 +6,7 @@ use hyper::Method;
 
 use crate::{
     Error, Podman,
+    api::StateChange,
     models::{
         CheckpointReport, ContainerCreateResponse, InspectContainerData, LibpodContainersRmReport,
         ListContainer, RestoreReport,
@@ -105,25 +106,24 @@ impl Containers<'_> {
             .await
     }
 
-    pub async fn start(&self, name: &str) -> Result<(), Error> {
+    /// Starts a container. Returns [`StateChange::Unchanged`] when it was
+    /// already running.
+    pub async fn start(&self, name: &str) -> Result<StateChange, Error> {
         self.client
-            .empty(
-                Method::POST,
+            .state_change(
                 &format!("containers/{}/start", segment(name)),
                 &Query::new(),
             )
             .await
     }
 
-    pub async fn stop(&self, name: &str, timeout: Option<u32>) -> Result<(), Error> {
+    /// Stops a container, waiting `timeout` seconds before killing it. Returns
+    /// [`StateChange::Unchanged`] when it was already stopped.
+    pub async fn stop(&self, name: &str, timeout: Option<u32>) -> Result<StateChange, Error> {
         let mut query = Query::new();
         query.push_opt("timeout", timeout);
         self.client
-            .empty(
-                Method::POST,
-                &format!("containers/{}/stop", segment(name)),
-                &query,
-            )
+            .state_change(&format!("containers/{}/stop", segment(name)), &query)
             .await
     }
 
@@ -283,7 +283,7 @@ impl Containers<'_> {
             .await?
             .to_bytes()
             .await?;
-        tokio::fs::write(path, bytes).await?;
+        tokio::fs::write(path, bytes).await.map_err(Error::Io)?;
         Ok(())
     }
 
@@ -309,7 +309,7 @@ impl Containers<'_> {
         options: &RestoreOptions,
         path: impl AsRef<Path>,
     ) -> Result<RestoreReport, Error> {
-        let data = tokio::fs::read(path).await?;
+        let data = tokio::fs::read(path).await.map_err(Error::Io)?;
         let stream = futures_util::stream::iter(vec![Ok::<Bytes, std::io::Error>(data.into())]);
         self.restore_import(name, options, stream).await
     }

@@ -18,11 +18,15 @@ pub mod models {
 
 pub use api::{
     CheckpointOptions, Containers, Images, ListOptions, LogsOptions, Networks, PullOptions,
-    RemoveOptions, RestoreOptions, System, Volumes,
+    RemoveOptions, RestoreOptions, StateChange, System, Volumes,
 };
 pub use client::Podman;
 pub use error::Error;
 pub use stream::{ByteStream, LogEntry, LogSource, LogStream, PullStream, StatsStream};
 
+#[cfg(test)]
+mod client_tests;
+#[cfg(test)]
+mod test_server;
 #[cfg(test)]
 mod unit_tests;
