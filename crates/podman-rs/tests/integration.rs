@@ -349,7 +349,7 @@ async fn stats_kill_and_storage_apis() {
         .await
         .unwrap()
         .unwrap();
-    assert!(sample.id.is_some() || sample.name.is_some());
+    assert!(sample.container_id.is_some() || sample.name.is_some());
     client
         .containers()
         .kill(&container, Some("SIGTERM"))

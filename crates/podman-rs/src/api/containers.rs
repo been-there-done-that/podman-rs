@@ -5,7 +5,7 @@ use bytes::Bytes;
 use hyper::Method;
 
 use crate::{
-    Error, Podman,
+    ByteStream, Error, LogFormat, LogStream, Podman, StatsStream,
     api::StateChange,
     models::{
         CheckpointReport, ContainerCreateResponse, InspectContainerData, LibpodContainersRmReport,
@@ -35,6 +35,7 @@ pub struct RemoveOptions {
     pub timeout: Option<u32>,
 }
 
+/// Options for [`Containers::logs`].
 #[derive(Clone, Debug)]
 pub struct LogsOptions {
     pub follow: bool,
@@ -44,8 +45,9 @@ pub struct LogsOptions {
     pub until: Option<String>,
     pub timestamps: bool,
     pub tail: Option<String>,
-    /// Return the raw stream instead of demultiplexing stdout and stderr.
-    pub raw: bool,
+    /// How the output is framed. The default, [`LogFormat::Auto`], inspects
+    /// the container so that TTY and non-TTY containers both work.
+    pub format: LogFormat,
 }
 
 impl Default for LogsOptions {
@@ -58,7 +60,7 @@ impl Default for LogsOptions {
             until: None,
             timestamps: false,
             tail: Some("all".to_owned()),
-            raw: false,
+            format: LogFormat::Auto,
         }
     }
 }
@@ -204,7 +206,23 @@ impl Containers<'_> {
         Ok(value.status_code)
     }
 
-    pub async fn logs(&self, name: &str, options: &LogsOptions) -> Result<crate::LogStream, Error> {
+    /// Streams the container's logs.
+    ///
+    /// With [`LogFormat::Auto`] (the default) the container is inspected first,
+    /// because Podman sends TTY output unframed and everything else framed.
+    /// Pass [`LogFormat::Raw`] or [`LogFormat::Multiplexed`] to skip the
+    /// inspect request when the container's TTY setting is already known.
+    pub async fn logs(&self, name: &str, options: &LogsOptions) -> Result<LogStream, Error> {
+        let raw = match options.format {
+            LogFormat::Raw => true,
+            LogFormat::Multiplexed => false,
+            LogFormat::Auto => self
+                .inspect(name)
+                .await?
+                .config
+                .and_then(|config| config.tty)
+                .unwrap_or(false),
+        };
         let mut query = Query::new();
         query.push_bool("follow", options.follow);
         query.push_bool("stdout", options.stdout);
@@ -221,22 +239,21 @@ impl Containers<'_> {
                 &query,
             )
             .await?;
-        Ok(crate::LogStream::new(stream, options.raw))
+        Ok(LogStream::new(ByteStream::new(stream), raw))
     }
 
-    /// Streams statistics samples until the container is removed.
-    pub async fn stats(&self, name: &str) -> Result<crate::StatsStream, Error> {
+    /// Streams resource samples for one container until it stops or is
+    /// removed. Uses `GET /libpod/containers/stats`, which replaces the
+    /// deprecated per-container endpoint.
+    pub async fn stats(&self, name: &str) -> Result<StatsStream, Error> {
         let mut query = Query::new();
+        query.push("containers", name);
         query.push_bool("stream", true);
         let stream = self
             .client
-            .byte_stream(
-                Method::GET,
-                &format!("containers/{}/stats", segment(name)),
-                &query,
-            )
+            .byte_stream(Method::GET, "containers/stats", &query)
             .await?;
-        Ok(crate::StatsStream::new(stream))
+        Ok(StatsStream::new(ByteStream::new(stream)))
     }
 
     pub async fn checkpoint(
@@ -268,7 +285,7 @@ impl Containers<'_> {
                 &checkpoint_query(options, true),
             )
             .await?;
-        Ok(crate::ByteStream::new(stream))
+        Ok(ByteStream::new(stream))
     }
 
     /// Checkpoints a container and writes the exported archive to `path`.

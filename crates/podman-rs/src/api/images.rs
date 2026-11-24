@@ -60,7 +60,9 @@ impl Images<'_> {
                 http_body_util::Full::new(bytes::Bytes::new()),
             )
             .await?;
-        Ok(crate::PullStream::new(response.into_body()))
+        Ok(crate::PullStream::new(crate::ByteStream::new(
+            response.into_body(),
+        )))
     }
 
     pub async fn list(&self, all: bool) -> Result<Vec<LibpodImageSummary>, Error> {

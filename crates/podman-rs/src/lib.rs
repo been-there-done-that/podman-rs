@@ -22,7 +22,7 @@ pub use api::{
 };
 pub use client::Podman;
 pub use error::Error;
-pub use stream::{ByteStream, LogEntry, LogSource, LogStream, PullStream, StatsStream};
+pub use stream::{ByteStream, LogEntry, LogFormat, LogSource, LogStream, PullStream, StatsStream};
 
 #[cfg(test)]
 mod client_tests;
