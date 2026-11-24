@@ -63,14 +63,13 @@ async fn main() -> Result<(), podman_rs::Error> {
   cause and status. Podman can also report a failure inside a stream that
   started successfully. A failed image pull is an `Error::Stream` item in the
   `PullStream`.
-- **Logs and TTY.** Podman sends container output with an 8-byte frame header
-  when the container has no terminal, and as raw bytes when it has one.
-  `LogsOptions::format` defaults to `LogFormat::Auto`, which inspects the
-  container first and picks the right reader. A container with a TTY produces
-  `LogSource::Stdout` entries only, because there is no separate stderr. Pass
-  `LogFormat::Raw` or `LogFormat::Multiplexed` to skip the inspect request when
-  the TTY setting is already known. A malformed or truncated frame is an
-  `Error::Protocol` item.
+- **Logs and TTY.** The libpod logs endpoint frames every record with an 8-byte
+  header, for containers with a TTY as well as without. `LogsOptions::format`
+  defaults to `LogFormat::Multiplexed`, which parses those headers, so the same
+  read works for both kinds of container. A TTY container's output arrives as
+  `LogSource::Stdout` entries, because the terminal merges stdout and stderr.
+  `LogFormat::Raw` skips header parsing and is only an escape hatch. A malformed
+  or truncated frame is an `Error::Protocol` item.
 - **Statistics.** `containers().stats(name)` uses
   `GET /libpod/containers/stats`, the replacement for the deprecated
   per-container endpoint. Each item is the generated `ContainerStats`.

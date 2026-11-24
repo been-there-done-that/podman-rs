@@ -12,8 +12,8 @@ All notable changes to this project are recorded here.
 - System, container, image, volume and network operations.
 - `start` and `stop` return `StateChange`; Podman's `304 Not Modified` is
   reported as `StateChange::Unchanged`, not an error.
-- Logs are demultiplexed for containers without a TTY and read raw for
-  containers with one (`LogFormat::Auto` inspects the container first).
+- Logs from the libpod endpoint are always demultiplexed, for TTY containers
+  too. `LogFormat::Raw` is an escape hatch that skips header parsing.
 - Statistics use `GET /libpod/containers/stats`, the replacement for the
   deprecated per-container endpoint.
 - Failures reported inside a successful stream, such as a failed image pull,

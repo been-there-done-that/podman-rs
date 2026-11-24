@@ -39,9 +39,10 @@
 //! - **Errors.** A non-2xx answer is [`Error::Api`], with Podman's message and
 //!   HTTP status. A failure reported inside a successful stream (for example a
 //!   failed image pull) is [`Error::Stream`].
-//! - **Logs.** Podman frames output of containers without a TTY, and sends raw
-//!   bytes for containers with one. [`LogFormat::Auto`], the default, looks at
-//!   the container first so both kinds work. See [`LogFormat`].
+//! - **Logs.** The libpod logs endpoint frames every record with a stream
+//!   header, for TTY containers too. [`LogFormat::Multiplexed`], the default,
+//!   parses those headers. A TTY container's output arrives on stdout. See
+//!   [`LogFormat`].
 //! - **Statistics.** [`Containers::stats`] uses `GET /libpod/containers/stats`,
 //!   which replaces the deprecated per-container endpoint.
 //! - **Checkpoints.** Checkpoint and restore need a root Podman service with

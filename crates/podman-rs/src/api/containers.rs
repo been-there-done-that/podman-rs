@@ -128,8 +128,8 @@ pub struct LogsOptions {
     pub timestamps: bool,
     /// Number of lines from the end, or `all`.
     pub tail: Option<String>,
-    /// How the output is framed. The default, [`LogFormat::Auto`], inspects
-    /// the container so that TTY and non-TTY containers both work.
+    /// How the bytes are read. The default, [`LogFormat::Multiplexed`], is
+    /// correct for TTY and non-TTY containers on the libpod endpoint.
     pub format: LogFormat,
 }
 
@@ -143,7 +143,7 @@ impl Default for LogsOptions {
             until: None,
             timestamps: false,
             tail: Some("all".to_owned()),
-            format: LogFormat::Auto,
+            format: LogFormat::Multiplexed,
         }
     }
 }
@@ -462,21 +462,12 @@ impl Containers<'_> {
 
     /// Streams the container's logs.
     ///
-    /// With [`LogFormat::Auto`] (the default) the container is inspected first,
-    /// because Podman sends TTY output unframed and everything else framed.
-    /// Pass [`LogFormat::Raw`] or [`LogFormat::Multiplexed`] to skip the
-    /// inspect request when the container's TTY setting is already known.
+    /// The libpod endpoint frames every record with a stream header, for TTY
+    /// containers too, so the default [`LogFormat::Multiplexed`] reads them
+    /// correctly without an extra request. [`LogFormat::Raw`] disables header
+    /// parsing and is only an escape hatch.
     pub async fn logs(&self, name: &str, options: &LogsOptions) -> Result<LogStream, Error> {
-        let raw = match options.format {
-            LogFormat::Raw => true,
-            LogFormat::Multiplexed => false,
-            LogFormat::Auto => self
-                .inspect(name)
-                .await?
-                .config
-                .and_then(|config| config.tty)
-                .unwrap_or(false),
-        };
+        let raw = options.format == LogFormat::Raw;
         let mut query = Query::new();
         query.push_bool("follow", options.follow);
         query.push_bool("stdout", options.stdout);
@@ -607,6 +598,12 @@ impl Containers<'_> {
 
     /// Restores a container from a stream of archive bytes. Each item is
     /// sent as soon as it is produced.
+    ///
+    /// `name` is the name of the restored container. For imports Podman
+    /// ignores the path segment and reads the name from the `name` query
+    /// parameter, which this method always sends. If `options.name` is also
+    /// set it must equal `name`; otherwise the call fails with
+    /// [`Error::Protocol`] before any request is sent.
     pub async fn restore_import<S, E>(
         &self,
         name: &str,
@@ -617,11 +614,22 @@ impl Containers<'_> {
         S: futures_core::Stream<Item = Result<Bytes, E>> + Send + 'static,
         E: Into<Box<dyn std::error::Error + Send + Sync>>,
     {
+        if let Some(requested) = options
+            .name
+            .as_deref()
+            .filter(|requested| *requested != name)
+        {
+            return Err(Error::Protocol(format!(
+                "RestoreOptions::name is {requested:?} but the container is imported as {name:?}"
+            )));
+        }
+        let mut options = options.clone();
+        options.name = Some(name.to_owned());
         self.client
             .send_stream(
                 Method::POST,
                 &format!("containers/{}/restore", segment(name)),
-                &restore_query(options, true),
+                &restore_query(&options, true),
                 "application/x-tar",
                 stream,
             )

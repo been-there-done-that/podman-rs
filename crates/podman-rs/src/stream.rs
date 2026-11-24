@@ -104,25 +104,20 @@ impl Stream for Lines {
 
 /// How the container's log output is framed.
 ///
-/// Podman frames each record with an 8-byte header (stream id, three zero
-/// bytes, big-endian length) when the container has no terminal. Containers
-/// with a TTY send raw bytes instead.
+/// How the container's log bytes are read.
+///
+/// The libpod logs endpoint frames every record with an 8-byte header (stream
+/// id, three zero bytes, big-endian length), whether or not the container has
+/// a TTY. The default, [`LogFormat::Multiplexed`], parses those headers.
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum LogFormat {
-    /// Look up the container's TTY setting first, then choose [`Raw`] for a
-    /// TTY container and [`Multiplexed`] otherwise. This costs one extra
-    /// container inspect request.
-    ///
-    /// [`Raw`]: LogFormat::Raw
-    /// [`Multiplexed`]: LogFormat::Multiplexed
+    /// Parse the 8-byte headers, so stdout and stderr are told apart.
     #[default]
-    Auto,
-    /// Records carry the 8-byte header, so stdout and stderr are told apart.
-    /// Use this only for containers without a TTY.
     Multiplexed,
-    /// Bytes arrive without headers. The whole output is reported as
-    /// [`LogSource::Stdout`]. Use this for containers with a TTY.
+    /// Parse nothing: all bytes are reported as [`LogSource::Stdout`]. The
+    /// libpod endpoint always frames its output, so this is only an escape
+    /// hatch for callers that know their bytes are unframed.
     Raw,
 }
 
@@ -199,9 +194,7 @@ impl LogStream {
             self.buffer.clear();
             self.finished = true;
             return Some(Err(Error::Protocol(
-                "container log frame has an invalid header; if the container has a TTY, \
-                 use LogFormat::Raw"
-                    .to_owned(),
+                "container log frame has an invalid header".to_owned(),
             )));
         }
         let length = u32::from_be_bytes([
@@ -448,7 +441,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn tty_output_is_passed_through_raw() {
+    async fn raw_format_passes_bytes_through() {
         let mut stream = LogStream::new(chunked(&[b"login: ", b"\r\nready\r\n"]), true);
         let mut text = Vec::new();
         while let Some(entry) = stream.next().await {
@@ -460,10 +453,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn tty_output_read_as_framed_reports_invalid_header() {
+    async fn unframed_bytes_in_multiplexed_mode_are_a_protocol_error() {
         let mut stream = LogStream::new(chunked(&[b"prs-hello\r\n"]), false);
         match stream.next().await.unwrap() {
-            Err(Error::Protocol(message)) => assert!(message.contains("LogFormat::Raw")),
+            Err(Error::Protocol(message)) => assert!(message.contains("invalid header")),
             other => panic!("unexpected item {other:?}"),
         }
         assert!(stream.next().await.is_none());

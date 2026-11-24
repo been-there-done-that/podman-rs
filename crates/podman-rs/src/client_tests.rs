@@ -9,8 +9,9 @@ use crate::{
     test_server::{FakeServer, Reply},
 };
 
-/// A fake service where container `tty` has a terminal and `plain` does not.
-/// Log requests are answered with the bytes given for each container.
+/// A fake service with two containers. The libpod logs endpoint frames output
+/// for both, TTY or not, so each log body is framed. Any other request,
+/// including an inspect, is an error: the default log read must not need one.
 fn log_server(
     tty_logs: &'static [u8],
     plain_logs: &'static [u8],
@@ -18,10 +19,6 @@ fn log_server(
     move |request| {
         let path = request.target.split('?').next().unwrap_or_default();
         match path {
-            "/v5.0.0/libpod/containers/tty/json" => Reply::new(200, r#"{"Config":{"Tty":true}}"#),
-            "/v5.0.0/libpod/containers/plain/json" => {
-                Reply::new(200, r#"{"Config":{"Tty":false}}"#)
-            }
             "/v5.0.0/libpod/containers/tty/logs" => Reply::new(200, tty_logs),
             "/v5.0.0/libpod/containers/plain/logs" => Reply::new(200, plain_logs),
             other => Reply::new(404, format!("{{\"message\":\"unexpected {other}\"}}")),
@@ -37,8 +34,11 @@ fn frame(stream_id: u8, payload: &[u8]) -> Vec<u8> {
 }
 
 #[tokio::test]
-async fn auto_format_reads_tty_logs_raw() {
-    let server = FakeServer::start(log_server(b"prs-hello\r\n", b"")).await;
+async fn tty_container_logs_are_framed_on_the_libpod_endpoint() {
+    let mut body = frame(1, b"prs-hello\r\n");
+    body.extend(frame(2, b"warn\r\n"));
+    let leaked: &'static [u8] = Box::leak(body.into_boxed_slice());
+    let server = FakeServer::start(log_server(leaked, b"")).await;
     let entries: Vec<_> = server
         .client()
         .containers()
@@ -48,13 +48,14 @@ async fn auto_format_reads_tty_logs_raw() {
         .collect()
         .await;
     let entries: Vec<_> = entries.into_iter().collect::<Result<_, _>>().unwrap();
-    assert_eq!(entries.len(), 1);
+    assert_eq!(entries.len(), 2);
     assert_eq!(entries[0].source, LogSource::Stdout);
     assert_eq!(entries[0].data, "prs-hello\r\n");
+    assert_eq!(entries[1].source, LogSource::Stderr);
 }
 
 #[tokio::test]
-async fn auto_format_demultiplexes_non_tty_logs() {
+async fn multiplexed_logs_split_stdout_and_stderr() {
     let mut body = frame(1, b"out\n");
     body.extend(frame(2, b"err\n"));
     let leaked: &'static [u8] = Box::leak(body.into_boxed_slice());
@@ -76,7 +77,7 @@ async fn auto_format_demultiplexes_non_tty_logs() {
 
 #[tokio::test]
 async fn explicit_format_skips_the_inspect_request() {
-    // The server has no inspect route for "unknown", so Auto would fail.
+    // Raw output is returned unparsed.
     let server = FakeServer::start(|request| {
         if request
             .target
@@ -159,7 +160,12 @@ async fn restore_import_sends_the_file_as_a_chunked_body() {
     let sink = Arc::clone(&received);
     let server = FakeServer::start(move |request| {
         assert_eq!(request.method, "POST");
-        assert!(request.target.contains("import=true"), "{}", request.target);
+        // The new name travels in the query, and import=true comes last.
+        assert!(
+            request.target.contains("?name=web&") && request.target.ends_with("import=true"),
+            "{}",
+            request.target
+        );
         sink.lock().unwrap().extend_from_slice(&request.body);
         Reply::new(200, r#"{"Id":"abc123","runtime_restore_duration":7}"#)
     })
@@ -177,6 +183,20 @@ async fn restore_import_sends_the_file_as_a_chunked_body() {
         .unwrap();
     assert_eq!(report.id, "abc123");
     assert_eq!(*received.lock().unwrap(), data);
+}
+
+#[tokio::test]
+async fn restore_import_rejects_a_conflicting_options_name() {
+    let server = FakeServer::start(|_| Reply::new(500, "must not be called")).await;
+    let options = crate::RestoreOptions::default().with_name("other");
+    let stream = futures_util::stream::iter(Vec::<Result<bytes::Bytes, std::io::Error>>::new());
+    let error = server
+        .client()
+        .containers()
+        .restore_import("web", &options, stream)
+        .await
+        .unwrap_err();
+    assert!(matches!(error, Error::Protocol(_)), "{error:?}");
 }
 
 #[tokio::test]

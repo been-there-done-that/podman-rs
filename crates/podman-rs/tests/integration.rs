@@ -13,7 +13,7 @@ use std::time::Duration;
 use bytes::Bytes;
 use futures_util::StreamExt;
 use podman_rs::{
-    CheckpointOptions, ImageListOptions, ListOptions, LogEntry, LogFormat, LogSource, LogsOptions,
+    CheckpointOptions, ImageListOptions, ListOptions, LogEntry, LogSource, LogsOptions,
     NetworkRemoveOptions, Podman, PullOptions, RemoveOptions, RestoreOptions, StateChange,
     VolumeRemoveOptions,
     models::{
@@ -420,7 +420,11 @@ async fn logs_of_a_tty_container_are_raw_output() {
     client.containers().create(&tty_spec).await.unwrap();
     client.containers().start(&container).await.unwrap();
 
-    // The default format inspects the container and reads raw bytes.
+    // The libpod endpoint frames output even for a TTY container, so the
+    // default read must give clean records with no header bytes.
+    let text = wait_for_output(&client, &container, "prs-tty-line").await;
+    assert_eq!(text, "prs-tty-line\r\n", "TTY log text");
+
     let entries: Vec<LogEntry> = client
         .containers()
         .logs(&container, &LogsOptions::default())
@@ -431,25 +435,18 @@ async fn logs_of_a_tty_container_are_raw_output() {
         .into_iter()
         .collect::<Result<_, _>>()
         .unwrap();
+    assert!(!entries.is_empty());
     assert!(
         entries
             .iter()
             .all(|entry| entry.source == LogSource::Stdout),
-        "TTY output has no stream headers"
+        "unexpected stream in TTY logs: {entries:?}"
     );
-    let _ = wait_for_output(&client, &container, "prs-tty-line").await;
-
-    // Forcing the multiplexed reader on TTY output is a protocol error.
-    let forced = LogsOptions::default().with_format(LogFormat::Multiplexed);
-    let first = client
-        .containers()
-        .logs(&container, &forced)
-        .await
-        .unwrap()
-        .next()
-        .await
-        .expect("TTY output produced no item");
-    assert!(first.is_err(), "multiplexed read of TTY output succeeded");
+    let joined: Vec<u8> = entries
+        .iter()
+        .flat_map(|entry| entry.data.to_vec())
+        .collect();
+    assert_eq!(joined, b"prs-tty-line\r\n");
 }
 
 #[tokio::test]
@@ -592,6 +589,13 @@ async fn checkpoint_export_to_file_and_import_as_a_stream() {
         .unwrap();
     assert_eq!(restored.id, created.id);
 
+    // The import takes the requested name, not the original one.
+    let original = client.containers().inspect(&container).await;
+    assert_eq!(
+        original.unwrap_err().status(),
+        Some(404),
+        "the original container name exists after import"
+    );
     let inspected = client.containers().inspect(&imported).await.unwrap();
     assert_eq!(inspected.state.as_ref().unwrap().running, Some(true));
     let after = wait_for_ticks(&client, &imported, before + 2).await;
