@@ -1,10 +1,13 @@
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::io::Write;
 
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf()
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -45,4 +48,3 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("wrote {}", output_path.display());
     Ok(())
 }
-

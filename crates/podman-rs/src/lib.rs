@@ -1,7 +1,25 @@
-#[allow(clippy::all, dead_code)]
-#[path = "models/generated.rs"]
-mod generated;
+//! An async client for Podman's native REST API.
+
+mod api;
+mod client;
+mod error;
+mod stream;
+mod uri;
 
 pub mod models {
-    pub use crate::generated::*;
+    #[allow(clippy::all, dead_code)]
+    #[path = "generated.rs"]
+    mod generated;
+
+    pub use generated::*;
+    mod extra;
+    pub use extra::*;
 }
+
+pub use api::{
+    CheckpointOptions, Containers, Images, ListOptions, LogsOptions, Networks, PullOptions,
+    RemoveOptions, RestoreOptions, System, Volumes,
+};
+pub use client::Podman;
+pub use error::Error;
+pub use stream::{ByteStream, LogEntry, LogSource, LogStream, PullStream, StatsStream};
