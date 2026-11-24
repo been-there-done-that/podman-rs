@@ -1,9 +1,39 @@
 //! Types that are not present in the Podman API specification, and hand-written
 //! helpers for generated types.
 
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
-use super::generated::NamespaceMode;
+use super::generated::{AuthConfig, NamespaceMode};
+
+impl fmt::Debug for AuthConfig {
+    /// Secrets are shown only as present or absent.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AuthConfig")
+            .field("username", &self.username)
+            .field("serveraddress", &self.serveraddress)
+            .field("email", &self.email)
+            .field("password", &Secret(self.password.is_some()))
+            .field("auth", &Secret(self.auth.is_some()))
+            .field("identitytoken", &Secret(self.identitytoken.is_some()))
+            .field("registrytoken", &Secret(self.registrytoken.is_some()))
+            .finish()
+    }
+}
+
+/// Prints `<redacted>` for a present secret and `None` for an absent one.
+struct Secret(bool);
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.0 {
+            f.write_str("Some(<redacted>)")
+        } else {
+            f.write_str("None")
+        }
+    }
+}
 
 impl NamespaceMode {
     /// Lets Podman choose the user namespace mode (`auto`).

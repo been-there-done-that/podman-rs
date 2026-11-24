@@ -65,6 +65,39 @@ mod tests {
     }
 
     #[test]
+    fn debug_output_does_not_print_registry_secrets() {
+        let auth = AuthConfig {
+            username: Some("robot".to_owned()),
+            password: Some("hunter2-secret".to_owned()),
+            identitytoken: Some("token-secret".to_owned()),
+            ..Default::default()
+        };
+        let debug = format!("{auth:?}");
+        assert!(debug.contains("robot"), "{debug}");
+        assert!(!debug.contains("hunter2-secret"), "{debug}");
+        assert!(!debug.contains("token-secret"), "{debug}");
+        assert!(debug.contains("<redacted>"), "{debug}");
+
+        let options = crate::PullOptions::default()
+            .with_auth(auth)
+            .with_policy("missing");
+        let debug = format!("{options:?}");
+        assert!(!debug.contains("hunter2-secret"), "{debug}");
+        assert!(debug.contains("missing"), "{debug}");
+    }
+
+    #[test]
+    fn namespace_mode_constructors() {
+        assert_eq!(NamespaceMode::auto().as_str(), "auto");
+        assert_eq!(NamespaceMode::host().as_str(), "host");
+        assert_eq!(NamespaceMode::private().as_str(), "private");
+        assert_eq!(NamespaceMode::keep_id().as_str(), "keep-id");
+        assert_eq!(NamespaceMode::container("db").as_str(), "container:db");
+        let parsed: NamespaceMode = "host".parse().unwrap();
+        assert_eq!(parsed, NamespaceMode::host());
+    }
+
+    #[test]
     fn auth_config_round_trip() {
         let auth = AuthConfig {
             username: Some("user".to_owned()),

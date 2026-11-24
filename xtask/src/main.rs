@@ -39,10 +39,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                   }\n\n";
 
     let first = rustfmt(&format!("{header}{}", types.to_stream()?))?;
-    let second = rustfmt(&patch_nullable_fields(&first))?;
+    let second = rustfmt(&patch_nullable_fields(&drop_debug_derive(&first)))?;
     fs::write(&output_path, second)?;
     println!("wrote {}", output_path.display());
     Ok(())
+}
+
+/// Types whose generated `Debug` would print secrets. The derive is removed
+/// here and a redacting impl is written by hand in `models/extra.rs`.
+const NO_DEBUG_DERIVE: &[&str] = &["AuthConfig"];
+
+/// Removes `Debug` from the derive list of each type in [`NO_DEBUG_DERIVE`].
+fn drop_debug_derive(source: &str) -> String {
+    let mut lines: Vec<String> = source.lines().map(str::to_owned).collect();
+    for name in NO_DEBUG_DERIVE {
+        let marker = format!("pub struct {name} {{");
+        let index = lines
+            .iter()
+            .position(|line| line.trim() == marker)
+            .unwrap_or_else(|| panic!("generated type {name} not found"));
+        let derive = (0..index)
+            .rev()
+            .find(|&line| lines[line].trim_start().starts_with("#[derive("))
+            .unwrap_or_else(|| panic!("no derive attribute above {name}"));
+        assert!(
+            lines[derive].contains(" Debug,"),
+            "derive of {name} has no Debug to remove"
+        );
+        lines[derive] = lines[derive].replacen(" Debug,", "", 1);
+    }
+    let mut result = lines.join("\n");
+    result.push('\n');
+    result
 }
 
 fn rustfmt(source: &str) -> Result<String, Box<dyn std::error::Error>> {

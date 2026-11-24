@@ -40,6 +40,16 @@ pub(crate) fn segment(value: &str) -> String {
     utf8_percent_encode(value, COMPONENT_ENCODE_SET).to_string()
 }
 
+/// Image names contain `/` (repository paths) and `:` (tags or digests). The
+/// Podman router matches image names with a greedy `{name:.*}` pattern, so
+/// those two characters are sent unencoded.
+const IMAGE_ENCODE_SET: &AsciiSet = &COMPONENT_ENCODE_SET.remove(b'/').remove(b':');
+
+/// Encodes an image name for use in a request path.
+pub(crate) fn image_path(name: &str) -> String {
+    utf8_percent_encode(name, IMAGE_ENCODE_SET).to_string()
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct Query(Vec<(String, String)>);
 
@@ -125,6 +135,21 @@ mod tests {
             uri("v5.0.0", "_ping", &Query::new()),
             "/v5.0.0/libpod/_ping"
         );
+    }
+
+    #[test]
+    fn image_names_keep_their_slashes_and_tags() {
+        assert_eq!(
+            image_path("docker.io/library/alpine:latest"),
+            "docker.io/library/alpine:latest"
+        );
+        assert_eq!(image_path("sha256:abcdef"), "sha256:abcdef");
+        assert_eq!(image_path("my image/x?y#z"), "my%20image/x%3Fy%23z");
+    }
+
+    #[test]
+    fn segments_encode_slashes() {
+        assert_eq!(segment("a/b:c"), "a%2Fb%3Ac");
     }
 
     #[test]

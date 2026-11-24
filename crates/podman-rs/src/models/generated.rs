@@ -54,7 +54,7 @@ pub struct AttestationProperties {
     pub for_: ::std::option::Option<Digest>,
 }
 #[doc = "AuthConfig contains authorization information for connecting to a Registry"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Default)]
 pub struct AuthConfig {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub auth: ::std::option::Option<::std::string::String>,

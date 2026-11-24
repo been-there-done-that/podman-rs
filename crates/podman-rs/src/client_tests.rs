@@ -1,5 +1,7 @@
 //! Client behaviour checked against a fake Podman service.
 
+use std::sync::{Arc, Mutex};
+
 use futures_util::StreamExt;
 
 use crate::{
@@ -127,6 +129,75 @@ async fn stats_uses_the_all_containers_endpoint() {
     assert_eq!(sample.name.as_deref(), Some("web"));
     assert_eq!(sample.mem_usage, Some(4096));
     assert_eq!(sample.cpu, Some(0.5));
+}
+
+#[tokio::test]
+async fn checkpoint_export_streams_the_archive_to_a_file() {
+    let server = FakeServer::start(|request| {
+        assert!(
+            request
+                .target
+                .starts_with("/v5.0.0/libpod/containers/web/checkpoint?")
+        );
+        assert!(request.target.contains("export=true"), "{}", request.target);
+        Reply::new(200, b"archive-bytes".to_vec())
+    })
+    .await;
+    let path = server.path("export.tar");
+    server
+        .client()
+        .containers()
+        .checkpoint_export_to_file("web", &crate::CheckpointOptions::default(), &path)
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), b"archive-bytes");
+}
+
+#[tokio::test]
+async fn restore_import_sends_the_file_as_a_chunked_body() {
+    let received = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&received);
+    let server = FakeServer::start(move |request| {
+        assert_eq!(request.method, "POST");
+        assert!(request.target.contains("import=true"), "{}", request.target);
+        sink.lock().unwrap().extend_from_slice(&request.body);
+        Reply::new(200, r#"{"Id":"abc123","runtime_restore_duration":7}"#)
+    })
+    .await;
+    // Larger than one read buffer, so the upload spans several chunks.
+    let data: Vec<u8> = (0..200_000u32).map(|value| (value % 251) as u8).collect();
+    let path = server.path("import.tar");
+    std::fs::write(&path, &data).unwrap();
+
+    let report = server
+        .client()
+        .containers()
+        .restore_import_from_file("web", &crate::RestoreOptions::default(), &path)
+        .await
+        .unwrap();
+    assert_eq!(report.id, "abc123");
+    assert_eq!(*received.lock().unwrap(), data);
+}
+
+#[tokio::test]
+async fn image_names_keep_slashes_and_tags_in_the_path() {
+    let server = FakeServer::start(|request| {
+        assert_eq!(
+            request.target.split('?').next(),
+            Some("/v5.0.0/libpod/images/docker.io/library/alpine:3.20")
+        );
+        Reply::new(200, r#"{"Untagged":["docker.io/library/alpine:3.20"]}"#)
+    })
+    .await;
+    server
+        .client()
+        .images()
+        .remove(
+            "docker.io/library/alpine:3.20",
+            &crate::ImageRemoveOptions::default(),
+        )
+        .await
+        .unwrap();
 }
 
 #[tokio::test]

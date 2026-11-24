@@ -3,7 +3,7 @@ use hyper::Method;
 use crate::{
     ByteStream, Error, Podman, PullStream,
     models::{AuthConfig, LibpodImageSummary, LibpodImagesRemoveReport},
-    uri::{Query, segment},
+    uri::{Query, image_path},
 };
 
 /// Image endpoints. Obtained from [`Podman::images`].
@@ -169,7 +169,7 @@ impl Images<'_> {
         self.client
             .json(
                 Method::DELETE,
-                &format!("images/{}", segment(name)),
+                &format!("images/{}", image_path(name)),
                 &query,
                 None::<&()>,
             )

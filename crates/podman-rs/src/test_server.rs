@@ -11,16 +11,16 @@ use tokio::task::JoinHandle;
 
 use crate::Podman;
 
-/// A request as received by the fake server.
+/// A request as received by the fake server, with a chunked body decoded.
 #[derive(Debug)]
 pub(crate) struct Request {
     pub(crate) method: String,
     /// The request target, including the query string.
     pub(crate) target: String,
+    pub(crate) body: Vec<u8>,
 }
 
-/// A canned response. The body is sent with an exact `Content-Length`, so it
-/// is never chunked.
+/// A canned response with an exact `Content-Length`.
 #[derive(Debug)]
 pub(crate) struct Reply {
     pub(crate) status: u16,
@@ -80,6 +80,11 @@ impl FakeServer {
     pub(crate) fn client(&self) -> Podman {
         Podman::unix(&self.socket)
     }
+
+    /// A path inside this server's directory, for files the test writes.
+    pub(crate) fn path(&self, name: &str) -> PathBuf {
+        self.dir.join(name)
+    }
 }
 
 impl Drop for FakeServer {
@@ -95,37 +100,49 @@ async fn serve(mut stream: UnixStream, handler: Handler) -> std::io::Result<()> 
         if let Some(index) = find(&buffer, b"\r\n\r\n") {
             break index;
         }
-        let mut chunk = [0u8; 4096];
-        let read = stream.read(&mut chunk).await?;
-        if read == 0 {
+        if fill(&mut stream, &mut buffer).await? == 0 {
             return Ok(());
         }
-        buffer.extend_from_slice(&chunk[..read]);
     };
     let head = String::from_utf8_lossy(&buffer[..head_end]).into_owned();
+    let mut rest = buffer.split_off(head_end + 4);
+    buffer.clear();
+
     let mut lines = head.split("\r\n");
-    let request_line = lines.next().unwrap_or_default();
-    let mut parts = request_line.split_whitespace();
+    let mut parts = lines.next().unwrap_or_default().split_whitespace();
     let method = parts.next().unwrap_or_default().to_owned();
     let target = parts.next().unwrap_or_default().to_owned();
-    let length = lines
+    let headers: Vec<(String, String)> = lines
         .filter_map(|line| line.split_once(':'))
-        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-        .and_then(|(_, value)| value.trim().parse::<usize>().ok())
-        .unwrap_or(0);
+        .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_owned()))
+        .collect();
+    let header = |name: &str| {
+        headers
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+    };
 
-    let mut body = buffer[head_end + 4..].to_vec();
-    while body.len() < length {
-        let mut chunk = [0u8; 4096];
-        let read = stream.read(&mut chunk).await?;
-        if read == 0 {
-            break;
+    let body = if header("transfer-encoding") == Some("chunked") {
+        read_chunked(&mut stream, &mut rest).await?
+    } else {
+        let length = header("content-length")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        while rest.len() < length {
+            if fill(&mut stream, &mut rest).await? == 0 {
+                break;
+            }
         }
-        body.extend_from_slice(&chunk[..read]);
-    }
-    body.truncate(length);
+        rest.truncate(length);
+        rest
+    };
 
-    let reply = handler(&Request { method, target });
+    let reply = handler(&Request {
+        method,
+        target,
+        body,
+    });
     let mut response = format!(
         "HTTP/1.1 {} Test\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         reply.status,
@@ -135,6 +152,43 @@ async fn serve(mut stream: UnixStream, handler: Handler) -> std::io::Result<()> 
     response.extend_from_slice(&reply.body);
     stream.write_all(&response).await?;
     stream.shutdown().await
+}
+
+/// Decodes a `Transfer-Encoding: chunked` body. `pending` holds bytes already
+/// read past the headers.
+async fn read_chunked(stream: &mut UnixStream, pending: &mut Vec<u8>) -> std::io::Result<Vec<u8>> {
+    let mut body = Vec::new();
+    loop {
+        let line_end = loop {
+            if let Some(index) = find(pending, b"\r\n") {
+                break index;
+            }
+            if fill(stream, pending).await? == 0 {
+                return Ok(body);
+            }
+        };
+        let size_text = String::from_utf8_lossy(&pending[..line_end]).into_owned();
+        pending.drain(..line_end + 2);
+        let size = usize::from_str_radix(size_text.trim(), 16).unwrap_or(0);
+        if size == 0 {
+            return Ok(body);
+        }
+        while pending.len() < size + 2 {
+            if fill(stream, pending).await? == 0 {
+                break;
+            }
+        }
+        let take = size.min(pending.len());
+        body.extend_from_slice(&pending[..take]);
+        pending.drain(..(take + 2).min(pending.len()));
+    }
+}
+
+async fn fill(stream: &mut UnixStream, buffer: &mut Vec<u8>) -> std::io::Result<usize> {
+    let mut chunk = [0u8; 8192];
+    let read = stream.read(&mut chunk).await?;
+    buffer.extend_from_slice(&chunk[..read]);
+    Ok(read)
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
