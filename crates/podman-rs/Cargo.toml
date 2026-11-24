@@ -5,6 +5,12 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 description = "An async Rust client for Podman's native REST API"
+repository = "https://github.com/been-there-done-that/podman-rs"
+documentation = "https://docs.rs/podman-rs"
+readme = "../../README.md"
+keywords = ["podman", "containers", "libpod", "api", "client"]
+categories = ["api-bindings", "asynchronous"]
+rust-version = "1.95"
 
 [lib]
 name = "podman_rs"

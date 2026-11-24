@@ -1,4 +1,51 @@
-//! An async client for Podman's native REST API.
+//! An async client for Podman's native (libpod) REST API.
+//!
+//! The client speaks HTTP/1.1 over Podman's Unix socket, using tokio and hyper.
+//! Request and response models are generated from Podman's API specification;
+//! the types most callers need are re-exported from [`models`].
+//!
+//! ```no_run
+//! use podman_rs::{Podman, RemoveOptions, models::SpecGenerator};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), podman_rs::Error> {
+//!     let podman = Podman::unix("/run/podman/podman.sock");
+//!
+//!     println!("ping: {}", podman.system().ping().await?);
+//!
+//!     let spec = SpecGenerator {
+//!         name: Some("prs-example".to_owned()),
+//!         image: Some("docker.io/library/alpine:latest".to_owned()),
+//!         command: vec!["echo".to_owned(), "hello".to_owned()],
+//!         ..Default::default()
+//!     };
+//!     let created = podman.containers().create(&spec).await?;
+//!     podman.containers().start(&created.id).await?;
+//!     let code = podman.containers().wait(&created.id).await?;
+//!     println!("exit code: {code}");
+//!
+//!     podman.containers().remove(&created.id, &RemoveOptions::default()).await?;
+//!     Ok(())
+//! }
+//! ```
+//!
+//! # Behaviour to know about
+//!
+//! - **Connections.** Each request opens a new connection to the socket. There
+//!   is no pool. A [`Podman`] value is cheap to clone and can be shared.
+//! - **Already in state.** `start` and `stop` return [`StateChange`]. Podman's
+//!   `304 Not Modified` (already running or already stopped) is `Ok` with
+//!   [`StateChange::Unchanged`], not an error.
+//! - **Errors.** A non-2xx answer is [`Error::Api`], with Podman's message and
+//!   HTTP status. A failure reported inside a successful stream (for example a
+//!   failed image pull) is [`Error::Stream`].
+//! - **Logs.** Podman frames output of containers without a TTY, and sends raw
+//!   bytes for containers with one. [`LogFormat::Auto`], the default, looks at
+//!   the container first so both kinds work. See [`LogFormat`].
+//! - **Statistics.** [`Containers::stats`] uses `GET /libpod/containers/stats`,
+//!   which replaces the deprecated per-container endpoint.
+//! - **Checkpoints.** Checkpoint and restore need a root Podman service with
+//!   CRIU installed.
 
 mod api;
 mod client;

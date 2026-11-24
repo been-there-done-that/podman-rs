@@ -1,0 +1,13 @@
+podman-rs
+Copyright (c) the podman-rs authors. Licensed under the MIT License; see LICENSE.
+
+This product includes material from the following third-party project.
+
+Podman REST API specification
+  File: spec/swagger-v5.4.2.yaml
+  Source: the Podman project, https://github.com/containers/podman (version 5.4.2)
+  Licence: Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+  The Rust model types in crates/podman-rs/src/models/generated.rs are
+  generated from this specification (through spec/podman-definitions.schema.json)
+  and are derived from it.

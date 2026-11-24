@@ -6,7 +6,7 @@ resolver = "3"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-authors = ["The podman-rs authors"]
+authors = ["been-there-done-that"]
 
 [workspace.dependencies]
 hyper = { version = "1", features = ["client", "http1"] }
