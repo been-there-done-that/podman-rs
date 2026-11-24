@@ -587,7 +587,8 @@ async fn checkpoint_export_to_file_and_import_as_a_stream() {
         )
         .await
         .unwrap();
-    assert_eq!(restored.id, created.id);
+    // Importing under a new name creates a new container with a new ID.
+    assert_ne!(restored.id, created.id, "import reused the original ID");
 
     // The import takes the requested name, not the original one.
     let original = client.containers().inspect(&container).await;
@@ -597,6 +598,7 @@ async fn checkpoint_export_to_file_and_import_as_a_stream() {
         "the original container name exists after import"
     );
     let inspected = client.containers().inspect(&imported).await.unwrap();
+    assert_eq!(inspected.id.as_deref(), Some(restored.id.as_str()));
     assert_eq!(inspected.state.as_ref().unwrap().running, Some(true));
     let after = wait_for_ticks(&client, &imported, before + 2).await;
     assert!(after > before, "counter went from {before} to {after}");
