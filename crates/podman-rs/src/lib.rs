@@ -62,7 +62,12 @@ pub mod models {
     /// the Podman spec and may change between Podman versions.
     // The doc comments are copied from the Podman spec, which uses Go-style
     // brackets and bare URLs that rustdoc cannot resolve.
-    #[allow(clippy::all, rustdoc::broken_intra_doc_links, rustdoc::bare_urls)]
+    #[allow(
+        clippy::all,
+        rustdoc::broken_intra_doc_links,
+        rustdoc::bare_urls,
+        rustdoc::invalid_html_tags
+    )]
     #[path = "generated.rs"]
     pub mod generated;
 
