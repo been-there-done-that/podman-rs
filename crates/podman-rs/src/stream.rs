@@ -301,21 +301,51 @@ fn pull_record(line: &[u8]) -> Result<LibpodImagesPullReport, Error> {
 
 /// One line of the stats stream. The all-containers endpoint wraps samples in
 /// a `Stats` list; a bare sample is also accepted.
+/// An error message as Podman writes it: either a plain string or an object
+/// with a `message` field.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum FailureText {
+    Text(String),
+    Model { message: Option<String> },
+}
+
+impl FailureText {
+    fn into_message(self) -> String {
+        match self {
+            Self::Text(text) => text,
+            Self::Model { message } => message.unwrap_or_default(),
+        }
+    }
+}
+
+/// One line of the stats stream.
+///
+/// The all-containers endpoint wraps samples in a `Stats` list, and may carry
+/// an `Error` next to them. A bare sample is also accepted, and a line that is
+/// only an error is reported as a failure.
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum StatsRecord {
     Report {
         #[serde(rename = "Stats")]
         stats: Vec<ContainerStats>,
+        #[serde(rename = "Error", alias = "error", default)]
+        error: Option<FailureText>,
+    },
+    Failure {
+        #[serde(rename = "Error", alias = "error")]
+        error: FailureText,
     },
     Sample(Box<ContainerStats>),
 }
 
 /// Live resource samples for containers. Each item describes one container at
-/// one point in time.
+/// one point in time. A failure reported by Podman inside the stream is an
+/// [`Error::Stream`] item.
 pub struct StatsStream {
     lines: Lines,
-    pending: VecDeque<ContainerStats>,
+    pending: VecDeque<Result<ContainerStats, Error>>,
 }
 
 impl StatsStream {
@@ -333,13 +363,23 @@ impl Stream for StatsStream {
     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         let this = self.get_mut();
         loop {
-            if let Some(sample) = this.pending.pop_front() {
-                return Poll::Ready(Some(Ok(sample)));
+            if let Some(item) = this.pending.pop_front() {
+                return Poll::Ready(Some(item));
             }
             match Pin::new(&mut this.lines).poll_next(cx) {
                 Poll::Ready(Some(Ok(line))) => match serde_json::from_slice::<StatsRecord>(&line) {
-                    Ok(StatsRecord::Report { stats }) => this.pending.extend(stats),
-                    Ok(StatsRecord::Sample(sample)) => this.pending.push_back(*sample),
+                    Ok(StatsRecord::Report { stats, error }) => {
+                        this.pending.extend(stats.into_iter().map(Ok));
+                        if let Some(error) = error {
+                            this.pending
+                                .push_back(Err(Error::Stream(error.into_message())));
+                        }
+                    }
+                    Ok(StatsRecord::Failure { error }) => {
+                        this.pending
+                            .push_back(Err(Error::Stream(error.into_message())));
+                    }
+                    Ok(StatsRecord::Sample(sample)) => this.pending.push_back(Ok(*sample)),
                     Err(error) => return Poll::Ready(Some(Err(error.into()))),
                 },
                 Poll::Ready(Some(Err(error))) => return Poll::Ready(Some(Err(error))),
@@ -476,5 +516,21 @@ mod tests {
                 (Some("c".to_owned()), Some(30)),
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn stats_errors_inside_the_stream_are_error_items() {
+        let body = concat!(
+            "{\"Stats\":[{\"Name\":\"a\"}],\"Error\":\"sampling failed\"}\n",
+            "{\"error\":{\"message\":\"no such container\"}}\n",
+        );
+        let items: Vec<Result<ContainerStats, Error>> =
+            StatsStream::new(chunked(&[body.as_bytes()]))
+                .collect()
+                .await;
+        assert!(items[0].is_ok());
+        assert!(matches!(&items[1], Err(Error::Stream(m)) if m == "sampling failed"));
+        assert!(matches!(&items[2], Err(Error::Stream(m)) if m == "no such container"));
+        assert_eq!(items.len(), 3);
     }
 }
